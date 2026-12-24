@@ -935,20 +935,7 @@ function fitAxis(nodes){
 function yearAtX(x){return valueAtPos(x,state.axis)}
 function xOfYear(y){return posOf(y,state.axis)}
 function xOfYearFor(y,a){return posOf(y,a)}
-const SEED=[
-  {id:'n1',type:'time',year:353,yearLabel:'353年',cat:'misc',title:'',summary:'',x:744,y:AXIS_Y},
-  {id:'n2',type:'art',year:353,yearLabel:'353年',cat:'art',title:'王羲之《兰亭序》',summary:'东晋永和九年，王羲之作《兰亭集序》，被誉为"天下第一行书"。',x:944,y:AXIS_Y-280,ai:''},
-  {id:'n3',type:'time',year:1044,yearLabel:'1044年',cat:'misc',title:'',summary:'',x:1573,y:AXIS_Y},
-  {id:'n4',type:'event',year:1044,yearLabel:'1044年',cat:'tech',title:'毕昇发明活字印刷术',summary:'北宋庆历年间发明泥活字印刷，比欧洲古腾堡早约四百年。',x:1773,y:AXIS_Y+100,ai:''},
-  {id:'n5',type:'time',year:1687,yearLabel:'1687年',cat:'misc',title:'',summary:'',x:2344,y:AXIS_Y},
-  {id:'n6',type:'event',year:1687,yearLabel:'1687年',cat:'tech',title:'牛顿《自然哲学的数学原理》',summary:'提出三大运动定律与万有引力，奠定经典力学体系。',x:2544,y:AXIS_Y-280,ai:''},
-  {id:'n9',type:'time',year:1848,yearLabel:'1848年',cat:'misc',title:'',summary:'',x:2538,y:AXIS_Y},
-  {id:'n8',type:'event',year:1840,yearLabel:'1840年',cat:'politics',title:'鸦片战争爆发',summary:'英国发动鸦片战争，1842年签订《南京条约》，中国近代史由此开端。',x:2738,y:AXIS_Y+100,ai:''},
-  {id:'n10',type:'event',year:1848,yearLabel:'1848年',cat:'thought',title:'《共产党宣言》发表',summary:'马克思与恩格斯合著，在伦敦发表，标志马克思主义诞生。',x:2860,y:AXIS_Y-280,ai:''},
-  {id:'n11',type:'time',year:1969,yearLabel:'1969年',cat:'misc',title:'',summary:'',x:2683,y:AXIS_Y},
-  {id:'n12',type:'event',year:1969,yearLabel:'1969年',cat:'tech',title:'阿波罗11号登月',summary:'人类首次踏上地球以外的天体，阿姆斯特朗留下名言。',x:2883,y:AXIS_Y+100,ai:''}
-];
-const SEED_EDGES=[{id:'g1',from:'n1',to:'n2'},{id:'g2',from:'n3',to:'n4'},{id:'g3',from:'n5',to:'n6'},{id:'g4',from:'n9',to:'n8'},{id:'g5',from:'n9',to:'n10'},{id:'g6',from:'n11',to:'n12'}];
+// 首次打开为空白画布：只显示时间轴，不预置示例节点与连线
 const KEY='smart-timeline-canvas-v1';
 const LIB_KEY='smart-timeline-canvas-lib-v1';
 const LOCAL_SAVED_KEY='smart-timeline-local-saved-at'; // 本地最近一次保存时间，用于和文件 savedAt 比较，防止旧文件覆盖新画布
@@ -1036,7 +1023,7 @@ function load(preset){
   let data=preset;
   if(!data)try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.nodes)data=r}catch(e){}
   if(!data){
-    data={nodes:JSON.parse(JSON.stringify(SEED)),edges:JSON.parse(JSON.stringify(SEED_EDGES)),settings:{url:'',key:'',model:'deepseek-chat'},view:{x:60,y:40,scale:.85},axis:normalizeAxis({startYear:-100,pxPerYear:1.2,originX:200,orient:'h',unit:'year'})};
+    data={nodes:[],edges:[],settings:{url:'',key:'',model:'deepseek-chat'},view:{x:60,y:40,scale:.85},axis:normalizeAxis({startYear:-100,pxPerYear:1.2,originX:200,orient:'h',unit:'year'})};
   }
   data.axis=normalizeAxis(data.axis||fitAxis(data.nodes));
   if(!axisVertical(data.axis))data.nodes.forEach(n=>{if(n.type==='time'&&n.year!=null){n.y=AXIS_Y;n.yearLabel=formatValue(n.year,data.axis)}});
