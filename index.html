@@ -751,7 +751,8 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 <div class="modal" id="canvasModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow:auto">
   <div class="modal-head"><div><h3>画布列表</h3><p>所有时间轴画布都在这里，可改名、排序、切换或删除</p></div><button class="x-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="modal-body"><div class="canvas-list" id="canvasList"></div></div>
-  <div class="modal-foot"><button class="btn" data-close>关闭</button><button class="btn primary" id="canvasNewBtn">＋ 新建画布</button></div>
+  <div class="modal-foot"><button class="btn" id="canvasImportBtn" style="margin-right:auto">导入画布</button><button class="btn" id="canvasExportBtn">导出画布</button><button class="btn" data-close>关闭</button><button class="btn primary" id="canvasNewBtn">＋ 新建画布</button></div>
+  <input type="file" id="canvasImportInput" accept=".json,application/json" style="display:none">
 </div>
 
 <div class="modal" id="chronoModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,94vw)">
@@ -4238,6 +4239,57 @@ function switchCanvas(id){
   clearUndo();_lastSnap=snapContent();updateUndoBtns();
   toast('已切换到：'+(lib.items.find(x=>x.id===id)||{}).name);
 }
+// 导出当前画布为单文件（含主题色彩与全部内容，剔除 AI 密钥等私人设置）
+function exportCanvas(){
+  const item=lib.items.find(x=>x.id===lib.activeId)||{name:'画布'};
+  const name=item.name||'画布';
+  const c=JSON.parse(JSON.stringify(state));
+  delete c.settings;
+  const payload={
+    format:'chy-timeline-canvas',version:1,
+    exportedAt:new Date().toISOString(),
+    name:name,
+    theme:c.theme||(document.body.classList.contains('theme-dark')?'dark':'light'),
+    canvas:c
+  };
+  const fname=name.replace(/[\\/:*?"<>|]/g,'_')+'.canvas.json';
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('已导出画布：'+fname+'（含主题色彩，不含 AI 密钥）');
+}
+async function importCanvasFile(file){
+  if(!file)return;
+  try{
+    const obj=JSON.parse(await file.text());
+    const c=(obj&&obj.canvas&&Array.isArray(obj.canvas.nodes))?obj.canvas:obj;
+    if(!c||!Array.isArray(c.nodes))throw new Error('不是有效的画布文件');
+    const baseName=(obj&&obj.name)||file.name.replace(/\.canvas\.json$/i,'').replace(/\.json$/i,'')||'导入画布';
+    save();
+    const id='c'+Date.now()+Math.floor(Math.random()*1000);
+    lib.items.push({id:id,name:baseName});
+    lib.activeId=id;saveLib();
+    state=load(Object.assign({},c,{settings:JSON.parse(JSON.stringify(state.settings||{url:'',key:'',model:'deepseek-chat'}))}));
+    const theme=(obj&&obj.theme)||c.theme;
+    if(theme==='dark'||theme==='light')state.theme=theme;
+    view=state.view||{x:60,y:40,scale:.85};
+    selectedId=null;selectedSA=null;linkFrom=null;hoverId=null;drag=null;selectedChronoId=null;
+    closeCatPicker();closeCtx();closeInspector();
+    try{localStorage.setItem(dataKey(id),JSON.stringify(state))}catch(e){}
+    try{localStorage.removeItem(KEY)}catch(e){}
+    save();closeModal();applyTheme();render();fitView();
+    clearUndo();_lastSnap=snapContent();updateUndoBtns();
+    toast('已导入画布：'+baseName+'（'+state.nodes.length+' 个节点）');
+  }catch(e){toast('导入失败：'+(e.message||'文件格式不正确'),true)}
+}
+document.getElementById('canvasImportBtn').addEventListener('click',()=>document.getElementById('canvasImportInput').click());
+document.getElementById('canvasImportInput').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';importCanvasFile(f);
+});
+document.getElementById('canvasExportBtn').addEventListener('click',exportCanvas);
 document.getElementById('newCanvasBtn').addEventListener('click',createCanvas);
 document.getElementById('canvasListBtn').addEventListener('click',openCanvasList);
 document.getElementById('canvasNewBtn').addEventListener('click',createCanvas);
