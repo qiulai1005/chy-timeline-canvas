@@ -936,6 +936,7 @@ function yearAtX(x){return valueAtPos(x,state.axis)}
 function xOfYear(y){return posOf(y,state.axis)}
 function xOfYearFor(y,a){return posOf(y,a)}
 // 首次打开为空白画布：只显示时间轴，不预置示例节点与连线
+let _seedPurged=false; // 本次加载是否清除了旧示例节点，用于把清理结果同步回文件
 const KEY='smart-timeline-canvas-v1';
 const LIB_KEY='smart-timeline-canvas-lib-v1';
 const LOCAL_SAVED_KEY='smart-timeline-local-saved-at'; // 本地最近一次保存时间，用于和文件 savedAt 比较，防止旧文件覆盖新画布
@@ -1037,6 +1038,29 @@ function load(preset){
   if(!Array.isArray(data.subAxes))data.subAxes=[]; // 保留字段兼容旧数据，但功能已移除，不再渲染
   data.folds=[]; // 旧折叠组已取消，加载时清空并让原有成员全部正常显示
   if(!Array.isArray(data.chrono))data.chrono=[];
+  // 一次性清理旧版本内置的 11 个示例节点及其连线（覆盖旧浏览器缓存与旧 data.json）
+  const SEED_PURGE={
+    n1:[353,'time'],n2:[353,'王羲之《兰亭序》'],n3:[1044,'time'],n4:[1044,'毕昇发明活字印刷术'],
+    n5:[1687,'time'],n6:[1687,'牛顿《自然哲学的数学原理》'],n9:[1848,'time'],n8:[1840,'鸦片战争爆发'],
+    n10:[1848,'《共产党宣言》发表'],n11:[1969,'time'],n12:[1969,'阿波罗11号登月']
+  };
+  const removedSeed=new Set();
+  (data.nodes||[]).forEach(n=>{
+    const spec=SEED_PURGE[n.id];if(!spec)return;
+    const hit=n.type==='time'?(!n.title&&n.year===spec[0]):(n.title===spec[1]);
+    if(hit)removedSeed.add(n.id);
+  });
+  const TEST_IDS=new Set(['TESTNOTE2','ai1797906066773','TESTEMPTY2','TESTCHR2']);
+  const hasTest=(data.nodes||[]).some(n=>TEST_IDS.has(n.id))
+    ||(data.edges||[]).some(g=>TEST_IDS.has(g.id)||TEST_IDS.has(g.from)||TEST_IDS.has(g.to))
+    ||(data.chrono||[]).some(c=>TEST_IDS.has(c.id));
+  if(removedSeed.size||hasTest){
+    data.nodes=(data.nodes||[]).filter(n=>!removedSeed.has(n.id)&&!TEST_IDS.has(n.id));
+    data.edges=(data.edges||[]).filter(g=>!removedSeed.has(g.from)&&!removedSeed.has(g.to)
+      &&!TEST_IDS.has(g.id)&&!TEST_IDS.has(g.from)&&!TEST_IDS.has(g.to));
+    data.chrono=(data.chrono||[]).filter(c=>!TEST_IDS.has(c.id));
+    _seedPurged=true;
+  }
   if(data.theme!=='light'&&data.theme!=='dark')data.theme='light';
   return data;
 }
@@ -1166,7 +1190,7 @@ async function restoreFromFile(){
     if(!lib.items.some(x=>x.id===lib.activeId))lib.activeId=lib.items[0].id;
     const c=b.canvases[lib.activeId];
     if(c&&c.nodes){state=load(c);view=state.view||view;selectedId=null;selectedSA=null;selectedChronoId=null;closeInspector();applyTheme();render();applyView()}
-  }catch(e){}finally{_fileOK=true;clearUndo();_lastSnap=snapContent();updateUndoBtns()}
+  }catch(e){}finally{_fileOK=true;clearUndo();_lastSnap=snapContent();updateUndoBtns();if(_seedPurged){_seedPurged=false;writeFile()}}
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function catOf(id){return CATS.find(c=>c.id===id)||CATS[CATS.length-1]}
