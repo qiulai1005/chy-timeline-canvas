@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHY · 智能时间轴画布</title>
+<title>IDO3 · 智能时间轴画布</title>
 <style>
 :root{
   --bg:#f7f5f1; --bg2:#efede7; --surface:#ffffff; --surface2:#fbfaf8;
@@ -24,8 +24,9 @@ svg{display:block}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(247,245,241,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1600px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff}
+.brand-mark{width:32px;height:32px;border-radius:9px;overflow:hidden;background:#c8161d;display:flex;align-items:center;justify-content:center;color:#fff}
 .brand-mark svg{width:18px;height:18px}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
 .brand h1{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:1.5px;white-space:nowrap}
 .brand h1 span{color:var(--accent)}
 .search{position:relative;width:240px;flex-shrink:0}
@@ -129,7 +130,10 @@ svg{display:block}
 .anchor.c{left:-8px;top:50%;transform:translateY(-50%);width:15px;height:15px;z-index:9}
 .anchor:hover{background:var(--accent);transform:translateY(-50%) scale(1.25)}
 .anchor.c:hover{transform:translateY(-50%) scale(1.25)}
-.contentbox.file.imgfile .anchor.c{opacity:1}
+.contentbox.file .anchor.l,.contentbox.file .anchor.r{opacity:0}
+.contentbox.file:hover .anchor.l,.contentbox.file:hover .anchor.r,
+.contentbox.file.selected .anchor.l,.contentbox.file.selected .anchor.r,
+.contentbox.file.haslink .anchor.l,.contentbox.file.haslink .anchor.r{opacity:1}
 .contentbox.file.imgfile.selected{outline:none!important}
 .node-actions{position:absolute;top:-13px;right:-6px;display:none;gap:4px;z-index:7}
 .node.selected .node-actions,.node.haslink .node-actions{display:flex}
@@ -164,7 +168,7 @@ svg{display:block}
 /* 选中态边框宽度保持 1px（与未选中一致），仅用外圈光晕强调，避免内容区宽度变化引起文字重排 */
 .contentbox.haslink.selected,.node.haslink.selected{border-width:1px!important;border-color:var(--ncolor)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ncolor) 32%,transparent),var(--shadow)!important}
 /* 关联后端点圆点同步为线段色 */
-.contentbox.haslink .anchor.r,.contentbox.haslink .anchor.c,.node.haslink .anchor.r,.node.haslink .anchor.l{border-color:var(--ncolor);background:var(--ncolor)}
+.contentbox.haslink .anchor.l,.contentbox.haslink .anchor.r,.contentbox.haslink .anchor.c,.node.haslink .anchor.r,.node.haslink .anchor.l{border-color:var(--ncolor);background:var(--ncolor)}
 /* 卡片节点隐藏按钮 */
 .node-hide{border-color:var(--ncolor)!important;color:var(--ncolor)!important}
 .node-hide:hover{background:var(--ncolor)!important;border-color:var(--ncolor)!important;color:#fff!important}
@@ -225,9 +229,12 @@ body.theme-dark .note-src{background:color-mix(in srgb,var(--ncolor) 20%,transpa
 .fhead{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.02em}
 .fhead svg{width:14px;height:14px;color:var(--accent)}
 .fhead .fn{margin-left:auto;font-weight:500;color:var(--text3)}
-.fdrop{margin-top:0;border:1.5px dashed var(--line);border-radius:9px;padding:12px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text3);font-size:11.5px;cursor:grab;text-align:center;transition:.15s}
+.fdrop{margin-top:0;width:76px;height:76px;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:10px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:11.5px;cursor:grab;text-align:center;transition:.15s}
 .fdrop:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.fdrop svg{width:22px;height:22px}
+.fdrop svg{width:28px;height:28px}
+.contentbox.file.haslink .fdrop{border-color:var(--ncolor);color:var(--ncolor)}
+.contentbox.file.hasmulti .fdrop{border-color:#8a8f98}
+body.theme-dark .contentbox.file.hasmulti .fdrop{border-color:#fff}
 .file-grid{margin-top:0;display:flex;flex-wrap:wrap;gap:8px}
 .file-card{position:relative;flex:none;border-radius:10px;overflow:hidden;background:#1f2025;border:1px solid rgba(255,255,255,.08);box-shadow:0 2px 8px rgba(0,0,0,.16);cursor:grab;transition:transform .14s,box-shadow .14s}
 .file-card:active{cursor:grabbing}
@@ -249,6 +256,18 @@ body.theme-dark .note-src{background:color-mix(in srgb,var(--ncolor) 20%,transpa
 .file-card.img-only::after{display:none}
 .file-card.img-only .fc-img{position:static;inset:auto;display:block;width:auto;height:auto;max-width:220px;max-height:280px;object-fit:contain;opacity:1}
 .file-card.img-only .fc-badge,.file-card.img-only .fc-add,.file-card.img-only .fc-del,.file-card.img-only .fc-type,.file-card.img-only .fc-foot{display:none!important}
+/* 文件关联内容段后的边框：单关联取内容段颜色，多关联浅色主题灰框、深色主题白框 */
+.contentbox.file.haslink .file-card{border-color:var(--ncolor)!important;box-shadow:0 0 0 1px var(--ncolor),0 6px 16px rgba(0,0,0,.22)!important}
+.contentbox.file.haslink .file-card.img-only{border:2px solid var(--ncolor)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ncolor) 35%,transparent),0 6px 16px rgba(0,0,0,.22)!important}
+.contentbox.file.hasmulti .file-card{border-color:#8a8f98!important;box-shadow:0 0 0 1px #8a8f98,0 6px 16px rgba(0,0,0,.22)!important}
+.contentbox.file.hasmulti .file-card.img-only{border:2px solid #8a8f98!important;box-shadow:0 0 0 1px rgba(138,143,152,.35),0 6px 16px rgba(0,0,0,.22)!important}
+body.theme-dark .contentbox.file.hasmulti .file-card{border-color:#fff!important;box-shadow:0 0 0 1px #fff,0 6px 16px rgba(0,0,0,.35)!important}
+body.theme-dark .contentbox.file.hasmulti .file-card.img-only{border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.35)!important}
+.contentbox.file.hasmulti .anchor.l,.contentbox.file.hasmulti .anchor.r{border-color:#8a8f98;background:#8a8f98}
+body.theme-dark .contentbox.file.hasmulti .anchor.l,body.theme-dark .contentbox.file.hasmulti .anchor.r{border-color:#fff;background:#fff}
+.contentbox.file.haslink .box-actions{display:flex}
+.contentbox.file.hasmulti .box-actions .node-hide{border-color:#8a8f98!important;color:#8a8f98!important}
+body.theme-dark .contentbox.file.hasmulti .box-actions .node-hide{border-color:#fff!important;color:#fff!important}
 .contentbox.file .fhead,.contentbox.file .imgcap{display:none!important}
 .fitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface2);cursor:pointer;transition:.14s}
 .fitem:hover{border-color:var(--accent);background:var(--accent-soft)}
@@ -454,6 +473,12 @@ body.theme-dark .note-src{background:color-mix(in srgb,var(--ncolor) 20%,transpa
 
 .drawer{position:fixed;top:0;right:0;bottom:0;width:390px;max-width:100%;background:var(--surface);z-index:100;box-shadow:-10px 0 40px rgba(0,0,0,.14);transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
 .drawer.open{transform:translateX(0)}
+.drawer.no-anim{transition:none}
+.drawer-edge{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:6}
+.drawer-edge:hover,.drawer-edge.dragging{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.drawer-resize{height:11px;flex:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize;position:relative;z-index:4}
+.drawer-resize::before{content:"";width:42px;height:3px;border-radius:2px;background:var(--line);transition:background .15s,width .15s}
+.drawer-resize:hover::before,.drawer-resize.dragging::before{background:var(--accent);width:62px}
 .drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .drawer-head h3{font-family:var(--serif);font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
 .drawer-head h3 svg{width:17px;height:17px;color:var(--accent)}
@@ -463,17 +488,40 @@ body.theme-dark .note-src{background:color-mix(in srgb,var(--ncolor) 20%,transpa
 .msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:3px}
 .msg.ai{align-self:flex-start;background:var(--bg2);border-bottom-left-radius:3px}
 .msg.ai b{color:var(--accent);display:block;margin-bottom:4px;font-size:11px}
+.msg.user .msg-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.msg.user .msg-imgs .mi{position:relative;width:72px;height:72px;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+.msg.user .msg-imgs img{width:100%;height:100%;object-fit:cover;display:block}
+.msg.user .msg-imgs span{position:absolute;left:0;bottom:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;text-align:center;line-height:15px}
 .chat-hint{align-self:center;color:var(--text3);font-size:12px;text-align:center;line-height:1.8;margin-top:30px}
-.chat-input{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
-.chat-input textarea{flex:1;resize:none;height:44px;padding:11px;border:1px solid var(--line);border-radius:10px;outline:none;font-size:13px;line-height:1.5;background:var(--surface2);color:var(--text)}
+.chat-bottom{flex:none;padding:0 14px 14px;display:flex;flex-direction:column;min-height:0}
+/* WorkBuddy 式输入卡片：上拉分隔条直接放大整个输入区，textarea 随内容增高、无内部滚动条 */
+.chat-composer{border:1px solid var(--line);border-radius:15px;background:var(--surface2);display:flex;flex-direction:column;min-height:82px;max-height:calc(100vh - 175px);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.chat-composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 16%,transparent)}
+.chat-composer.fixed{height:var(--composerH,86px)}
+.chat-input{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 12px 10px;gap:2px}
+.chat-input textarea{flex:none;width:100%;min-height:34px;max-height:44vh;resize:none;border:none;outline:none;background:transparent;color:var(--text);font-size:14px;line-height:1.6;padding:8px 2px 4px;overflow-y:auto}
+.chat-composer.fixed .chat-input textarea{flex:1}
 .chat-input textarea::placeholder{color:var(--text3);opacity:1}
-.chat-input textarea:focus{border-color:var(--accent)}
-.chat-input button{width:44px;height:44px;border-radius:10px;border:none;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
-.chat-input button:disabled{opacity:.5;cursor:wait}
-.chat-input button svg{width:18px;height:18px}
-.quick-q{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 12px}
-.quick-q button{font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--text2)}
-.quick-q button:hover{border-color:var(--accent);color:var(--accent)}
+.chat-input textarea::-webkit-scrollbar{width:5px}
+.chat-input textarea::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.composer-foot{display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}
+.chat-input #chatSend{width:36px;height:36px;flex:none;border-radius:50%;border:none;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+.chat-input #chatSend:disabled{opacity:.5;cursor:wait}
+.chat-input #chatSend svg{width:17px;height:17px}
+.chat-input .chat-pick{width:32px;height:32px;flex:none;border-radius:50%;border:none;background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chat-input .chat-pick:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.chat-input .chat-pick svg{width:18px;height:18px}
+.chat-atts{display:none;gap:6px;flex-wrap:wrap;padding:7px 12px 0}
+.chat-atts.show{display:flex}
+.chat-att{position:relative;display:flex;align-items:center;gap:6px;padding:4px 22px 4px 5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:11px;color:var(--text2);max-width:100%}
+.chat-att img{width:30px;height:30px;border-radius:5px;object-fit:cover;display:block}
+.chat-att .idx{color:var(--accent);font-weight:700;white-space:nowrap}
+.chat-att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.chat-att .rm{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--text3);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer}
+.chat-att .rm:hover{color:var(--politics)}
+.chat-limit{font-size:10.5px;color:var(--text3);line-height:1.4;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-ops{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.chat-ops span{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 
 .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:12.5px;z-index:130;opacity:0;pointer-events:none;transition:.24s;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:88%}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -511,7 +559,8 @@ body.theme-dark .chip{background:#263545;border-color:#3a4b5e;color:#b3c0cf}
 body.theme-dark .search input{background:#263545;border-color:#3a4b5e;color:#e9eef4}
 body.theme-dark .modal,body.theme-dark .ctxmenu,body.theme-dark .inspector{background:#243345;border-color:#3a4b5e;color:#e9eef4}
 body.theme-dark .field input,body.theme-dark .field select,body.theme-dark .field textarea{background:#263545;border-color:#3a4b5e;color:#e9eef4}
-body.theme-dark .chat-input textarea{background:#263545;border-color:#3a4b5e;color:#e9eef4}
+body.theme-dark .chat-composer{background:#243345;border-color:#3a4b5e}
+body.theme-dark .chat-input textarea{background:transparent;color:#e9eef4}
 /* AI 对话窗：深色主题下提高与画布底色的明度/边框对比，保持始终醒目 */
 body.theme-dark .contentbox.ai{background:#2e435a!important;border:1.5px solid #6d8aa8!important;box-shadow:0 0 0 1px rgba(224,138,82,.32),0 14px 38px rgba(0,0,0,.5)!important}
 body.theme-dark .contentbox.ai .ai-head{background:#354d66;border-bottom-color:#4e6580;color:#dbe7f3}
@@ -547,11 +596,13 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 .chr.linkHover{filter:drop-shadow(0 0 6px #fff) brightness(1.3)}
 .chr.linkHover .bar,.chr.linkHover .box,.chr.linkHover .dot{outline:2px dashed #fff;outline-offset:3px}
 /* 内容段条：轴上，宽条或细线，标签在上方 */
-.chr.span.h .bar{position:absolute;left:0;right:0;top:0;height:15px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.chr.span.h .bar{position:absolute;left:0;right:0;top:0;height:6px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .chr.span.h .bar.line,.chr.span.h .bar.thin{height:3px;border-radius:2px}
+.chr.span.h .bar.dash{height:1px;border-radius:0;box-shadow:none}
 .chr.span.h .lbl{left:4px;top:-18px;font-size:12px;font-weight:600;color:#f4f7fa}
-.chr.span.v .bar{position:absolute;left:0;top:0;bottom:0;width:15px;border-radius:3px}
+.chr.span.v .bar{position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:2px}
 .chr.span.v .bar.line,.chr.span.v .bar.thin{width:3px;border-radius:2px}
+.chr.span.v .bar.dash{width:1px;border-radius:0;box-shadow:none}
 .chr.span.v .lbl{left:21px;top:0;font-size:12px;font-weight:600;color:#f4f7fa}
 /* 时间点：轴上，圆点 + 向上虚线 + 米色标签 */
 .chr.point.h .dot{position:absolute;left:-4px;bottom:38px;width:9px;height:9px;border-radius:50%;background:#e9b96e}
@@ -570,10 +621,12 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 /* 时间段：轴下，宽线（色块）或细线 */
 .chr.era.h .bar{position:absolute;left:0;right:0;top:0;height:30px;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .chr.era.h .bar.line{height:3px;border-radius:2px;box-shadow:none}
+.chr.era.h .bar.dash{height:1px;border-radius:0;box-shadow:none}
 .chr.era.h .lbl{left:9px;top:7px;font-size:13px;font-weight:700;color:#fff;max-width:calc(100% - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chr.era.h .bar.line+.lbl{left:3px;top:5px;color:#d7b9f5;font-size:12px;font-weight:600;max-width:none;overflow:visible;text-overflow:clip}
 .chr.era.v .bar{position:absolute;left:0;top:0;bottom:0;width:30px;border-radius:5px}
 .chr.era.v .bar.line{width:3px;border-radius:2px}
+.chr.era.v .bar.dash{width:1px;border-radius:0;box-shadow:none}
 .chr.era.v .lbl{left:37px;top:4px;font-size:13px;font-weight:700;color:#fff}
 .chr.era.v .bar.line+.lbl{left:8px;top:-17px;color:#d7b9f5;font-size:12px;font-weight:600}
 /* 选中内容段/时间段后，在条尾自动显示时长胶囊（不重建 DOM，随 .selected 显隐） */
@@ -581,14 +634,61 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 .chr.selected .chrDur{display:inline-block}
 .chr.h .chrDur{left:calc(100% + 8px);top:-1px}
 .chr.era.h .chrDur{top:6px}
-.chr.h .bar.line~.chrDur,.chr.h .bar.thin~.chrDur{top:-7px}
+.chr.h .bar.line~.chrDur,.chr.h .bar.thin~.chrDur,.chr.h .bar.dash~.chrDur{top:-7px}
 .chr.v .chrDur{top:calc(100% + 6px);left:0}
-.chr.v .bar.line~.chrDur,.chr.v .bar.thin~.chrDur{left:-7px}
+.chr.v .bar.line~.chrDur,.chr.v .bar.thin~.chrDur,.chr.v .bar.dash~.chrDur{left:-7px}
 /* 轴元素编辑弹窗：颜色色板 */
-.cm-swatches{display:flex;flex-wrap:wrap;gap:8px;padding:3px 0}
+.cm-swatches{display:flex;flex-wrap:wrap;gap:6px;padding:3px 0}
 .cm-sw{width:26px;height:26px;border-radius:7px;border:2px solid transparent;cursor:pointer;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
 .cm-sw:hover{transform:translateY(-2px)}
 .cm-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent),0 1px 5px rgba(0,0,0,.45)}
+
+/* 统一图元：无日期内容段卡片、拖拽手柄、连接点、悬停详情 */
+.chr.card{cursor:grab;user-select:none}
+.chr.card.dragging{cursor:grabbing!important;filter:brightness(1.08)}
+.chr.card .cardbody{position:absolute;inset:0;border-radius:12px;padding:10px 30px 10px 13px;box-sizing:border-box;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.22);border:1.5px solid rgba(255,255,255,.25);display:flex;flex-direction:column;gap:5px}
+.chr.card.selected .cardbody{box-shadow:0 0 0 2px #fff,0 0 0 4px #0f172a,0 0 18px 4px rgba(255,255,255,.35)!important}
+.chr.card .cardhead{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr.card .cardicon{flex:none}
+.chr.card .cardtheme{font-size:11px;opacity:.75;font-weight:600;margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.chr.card .cardtext{font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow:hidden;flex:1;min-height:0}
+.chr.card .cardtags{display:flex;flex-wrap:wrap;gap:4px;overflow:hidden;max-height:22px}
+.chr.card .cardtag{font-size:10.5px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.chr.card .cardresize{position:absolute;right:3px;bottom:3px;width:16px;height:16px;cursor:nwse-resize;border-right:2px solid rgba(255,255,255,.65);border-bottom:2px solid rgba(255,255,255,.65);border-radius:0 0 4px 0;z-index:8}
+.chr.card .cardresize::after{content:"";position:absolute;right:2px;bottom:2px;width:7px;height:7px;border-right:2px solid rgba(255,255,255,.65);border-bottom:2px solid rgba(255,255,255,.65)}
+/* 图元 style.strokeWidth：时间段/内容段横条边框、无日期卡片边框、时间点刻度点与虚线 */
+.chr.era .bar,.chr.span .bar{box-sizing:border-box;border:var(--sw,0px) solid rgba(255,255,255,.68)}
+.chr.card .cardbody{border-width:var(--sw,1.5px);border-style:solid}
+.chr.point.h .dot{left:var(--sw-dot-off,-4px);width:var(--sw-dot,9px);height:var(--sw-dot,9px);box-sizing:border-box;border:var(--sw,0px) solid rgba(255,255,255,.6)}
+.chr.point.v .dot{top:var(--sw-dot-off,-4px);width:var(--sw-dot,9px);height:var(--sw-dot,9px);box-sizing:border-box;border:var(--sw,0px) solid rgba(255,255,255,.6)}
+.chr.point.h .stem{border-left-width:var(--sw-stem,1px)}
+.chr.point.v .stem{border-top-width:var(--sw-stem,1px)}
+.chr .chrAnchor{position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--bg,#f7f5f1);border:2px solid currentColor;cursor:crosshair;z-index:9;box-sizing:border-box;opacity:.9;transition:transform .12s,opacity .12s}
+.chr .chrAnchor:hover{transform:scale(1.25);opacity:1}
+.chr .chrHandle{position:absolute;top:var(--barMid,7.5px);width:var(--hw,10px);height:var(--hh,22px);margin-top:calc(var(--hh,22px) * -0.5);border-radius:var(--hr,4px);background:#fff;border:1px solid #1d2939;box-shadow:var(--hs,0 1px 5px rgba(0,0,0,.35));cursor:ew-resize;z-index:10;opacity:0;transition:opacity .12s;box-sizing:border-box}
+.chr:hover .chrHandle,.chr.selected .chrHandle{opacity:1}
+.chr .chrHandle.l{left:calc(var(--hw,10px) * -0.5)}.chr .chrHandle.r{right:calc(var(--hw,10px) * -0.5)}
+.chr.v .chrHandle{width:var(--hh,22px);height:var(--hw,10px);margin-top:0;margin-left:calc(var(--hh,22px) * -0.5);left:var(--barMid,7.5px);cursor:ns-resize}
+.chr.v .chrHandle.l{top:calc(var(--hw,10px) * -0.5)}.chr.v .chrHandle.r{top:auto;bottom:calc(var(--hw,10px) * -0.5)}
+.chr.point .chrHover{display:none;position:absolute;z-index:30;width:230px;padding:10px 12px;border-radius:9px;background:rgba(18,26,38,.96);color:#f2f6fb;box-shadow:0 10px 30px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.18);pointer-events:none;white-space:normal;text-align:left}
+.chr.point.h .chrHover{left:12px;top:18px}
+.chr.point.v .chrHover{left:48px;top:-10px}
+.chr.point:hover .chrHover{display:block}
+.chr.point .chrHover b{display:block;font-size:13px;margin-bottom:3px}
+.chr.point .chrHover p{margin:0;font-size:12px;line-height:1.5;color:#d8e2ee;white-space:pre-wrap;max-height:96px;overflow:hidden}
+.chr.point .chrHover .htags{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.chr.point .chrHover .htag{font-size:10.5px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.16)}
+#chronoModal{max-width:620px;max-height:88vh;overflow:auto}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cm-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cm-check{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12.5px;color:var(--ink);cursor:pointer;user-select:none}
+.cm-check input{margin:0;width:15px;height:15px;accent-color:var(--accent)}
+.cm-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:130px;overflow:auto;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.cm-link-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 6px;border-radius:6px;cursor:pointer;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-link-item:hover{background:rgba(127,127,127,.12)}
+.cm-link-item input{margin:0;flex:none;accent-color:var(--accent)}
+.cm-empty{font-size:12px;color:var(--muted);padding:4px}
+textarea.cm-area{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;line-height:1.5;box-sizing:border-box}
 
 @media(max-width:860px){
   .topbar-in{padding:9px 12px;gap:8px;flex-wrap:wrap}
@@ -608,8 +708,8 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 12V7m5 5V4m5 8v-4M7 12v5m5-5v7m5-7v5"/></svg></div>
-      <h1>CHY<span>·</span>时间画布</h1>
+      <div class="brand-mark"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABgAGADASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAcIBAYBBQkD/8QAMhAAAQQBAgQEAwcFAAAAAAAAAQACAwQFBhEHCBJRITFBYRQikRMWQmJxgZIzU3Khov/EABsBAQACAgMAAAAAAAAAAAAAAAAFBgQHAQII/8QAKREAAgEDAgUEAgMAAAAAAAAAAAECAwQRBVEGEiExQWFxgaGx8BSR0f/aAAwDAQACEQMRAD8AilERUM9QBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQHZ4DT+Y1Rno8LgaL7t+VkkjIGEAuDGF7tt/XZp8PU7D1XWbbHYgjuCNtlY3lB058ZxBzep5Y92Y6m2rE4+kkztzt+jY/+lGevNPR5PmdzmmMOxobdz7qsTWDwaZJAHAfoXO+iypWzVGNXd4ISlrEZ6hWsmulOKk3+fpr7Jn4X8r2mdRcOcVqXVeTzAs5Gu2yKlV7IWRNd4t8S0knp2Pp5r6665RqcOGmvaAzVx9uJpcMfknNeJtvwtkAHS7tuCPceas/RpwY/GV6FVnRBXibDG3s1oAA+gWQfJWNabQ5FFx+TUcuMNT/AJLrQqvGekXjGNsfr9Tyumhmr2ZK9iJ8U0TzHJG8bOY4HYgj0IIIUt8LuXvVvEarFmLMjcHgnndlyxGXSWB3ij3G4/MSB23WLxgwMeV5ss3p/EMHXkMnBAAz+7MyPrP8nEn91ffH0q+NxNXHVWdEFaJkEbezWtDQPoFE2NhGrUmp9ovHuXviTimtZ2dCVskp1VzdevKsJ/3187diCa3KLw4joiO1ltRTz7fNMLMbNz3DRHsP9qFOMfL5k+GuO+8OIvyZfAdYZK+RgbNUJOzesDwc0nYdQ22JAI8d1epatxKrU7fBzVMF9jHV3YmyXh/kNonEH9iAVJ3GnUJU3yxwylaVxdqVK6g6tRzi2k09nts9sHmoi4aSWNJ8yBuuVVTeIRE9EBbvhHnMTwe5RX60y3R8VlbEtqrXJ2fZf/ThjHtszqJ9ASVF/LjirWsOZRmeyR+IfSZPlrEjvxTPPS0/ykJH+KizOanzeo4sfDlbhkr46synTrMHRFXja0ABrR4AnYEnzJ8ypQ4AcWdKcLbmZfqHF5KeTIfZNZaptY/7NjOr5S0kHxLt9x2Ck6dxCdWnGXSEf38lNu9Ir21neVqS569bPbwm8JL2T+S9i1vXetsNw/0Pc1Jmpg2KBu0UIOz7EpHyxs7kn6DcnwChTUHN/pOvScNM6cy2QtEfKbvRWiB99i5x/YKs2veI+quJGfGU1LeDxHuK9SEdEFYHzDG7+Z9XHcnupS61SnCOKbyyk6LwTeXNVSvI8lNd8936JePd/ZInAGpd1/zT/efLATSwGxmbJHkJHfKwD2DpBt7NV5F5oaE1zneHms4NSYCVgnYDHLBLuY7EZ23jeB6HYHfzBAIVqcRze6DsY5r81g85Qt7fPFBGywzf8ruoH6gLH0y7o06bjN4ecktxnoN/c3MKttT5qaiopLxjPj/Cwyr1zR8TaeE0NJoHG2Wvy2WaBaaw+NetvuersX7dIHbqPZahrfm7tW6UlLQWBkoveCBkcmWuewd2RNJG/u4keyrRkMhfy2UsZLJ3Jrlyw8yTWJ3lz5HHzJJXN/qcHB06TznydeGODK8K8bu/XKo9VHy34zslt3MZERV82oEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf/2Q==" alt="IDO3"></div>
+      <h1>IDO3<span>·</span>时间画布</h1>
     </div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="search" type="text" placeholder="搜索节点…"></div>
     <div class="spacer"></div>
@@ -675,7 +775,7 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
     <div class="field"><label>连线样式</label>
       <div class="row"><div><label>连线颜色</label><button type="button" class="ins-color-btn" data-cf="fEdgeColor"><span class="icb-dot"></span><span class="icb-hex"></span></button><input type="color" id="fEdgeColor" style="display:none"></div><div><label>连线形式</label><select id="fEdgeDash"><option value="">实线</option><option value="dashed">虚线</option><option value="dotted">点线</option></select></div></div>
     </div>
-    <div class="field"><label>标题</label><input id="fTitle" type="text" placeholder="请输入标题"></div>
+    <div class="field"><label>标题</label><input id="fTitle" type="text" placeholder="如：示例事件"></div>
     <div class="field"><label>简介</label><textarea id="fSummary" placeholder="简要描述…"></textarea></div>
     <div class="field"><label>图片资料</label>
       <div class="photo-up" id="fPhotoUp"><div class="pu-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>点击上传图片（可多选）</div><div class="pu-s">自动压缩后保存在浏览器本地</div></div>
@@ -694,9 +794,9 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 <div class="modal" id="addModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%)">
   <div class="modal-head"><div><h3 id="addTitle">新增节点</h3><p>将放置在画布中央，可随时拖动</p></div><button class="x-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="modal-body">
-    <div class="field"><div class="row"><div><label id="nYearLabelTitle">年份</label><input id="nYear" type="text" placeholder="如：2026"></div><div><label>显示文字</label><input id="nYearLabel" type="text" placeholder="年份"></div></div></div>
+    <div class="field"><div class="row"><div><label id="nYearLabelTitle">年份</label><input id="nYear" type="text" placeholder="1848"></div><div><label>显示文字</label><input id="nYearLabel" type="text" placeholder="1848年"></div></div></div>
     <div class="field"><label>分类</label><select id="nCat"></select></div>
-    <div class="field"><label>标题</label><input id="nTitle" type="text" placeholder="请输入标题"></div>
+    <div class="field"><label>标题</label><input id="nTitle" type="text" placeholder="如：示例人物"></div>
     <div class="field"><label>简介</label><div class="ta-wrap"><textarea id="nSummary" placeholder="简要描述这个节点的背景与意义…"></textarea><button class="ai-fill" id="nAiFill" title="根据标题用 AI 生成简介"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>AI 生成</button></div></div>
     <div class="field"><label>图片资料（可选，可多张）</label>
       <div class="photo-up" id="nPhotoUp"><div class="pu-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>点击上传该时期的图片资料</div><div class="pu-s">支持多选，自动压缩后保存在浏览器本地</div></div>
@@ -710,7 +810,7 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
   <div class="modal-body">
     <div class="field"><label>站点名称</label><input id="setName" type="text" placeholder="如：火山方舟"></div>
     <div class="field"><label>接口地址（OpenAI 兼容，到 /v1）</label><input id="setURL" type="text" placeholder="https://ark.cn-beijing.volces.com/api/v3"></div>
-    <div class="field"><label>API Key（本地 Ollama / LM Studio 可留空）</label><input id="setKey" type="password" placeholder="sk-…"></div>
+    <div class="field"><label>API Key（本地 Ollama / LM Studio 可留空）</label><input id="setKey" type="password" placeholder="API Key"></div>
     <div class="field"><label>手动指定模型（接口不支持 /models 时填，逗号分隔）</label><input id="setManualModels" type="text" placeholder="如 doubao-seed-2-1-pro-260915,ep-2026xxxx"></div>
     <div class="set-actions">
       <button class="btn red" id="saveSet">保存</button>
@@ -726,10 +826,24 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
 </div>
 
 <aside class="drawer" id="drawer">
-  <div class="drawer-head"><div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 00-7 7c0 2.5 1.3 4.7 3.3 6L7 19h10l-1.3-3A7 7 0 0012 3z"/><path d="M9 22h6"/></svg>问画布</h3><div class="drawer-sub">基于全部节点回答，AI 可联想补充</div></div><button class="x-btn" id="drawerClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="chat" id="chat"><div class="chat-hint">试着问问我：<br>「按时间讲讲这些节点的脉络」<br>「艺术作品有哪些共同点」</div></div>
-  <div class="quick-q" id="quickQ"><button>按时间梳理脉络</button><button>有哪些艺术成就</button><button>科技发展的规律</button></div>
-  <div class="chat-input"><textarea id="chatText" placeholder="输入你的问题…"></textarea><button id="chatSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
+  <div class="drawer-edge" id="drawerEdge" title="左右拖动调整对话面板宽度"></div>
+  <div class="drawer-head"><div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 00-7 7c0 2.5 1.3 4.7 3.3 6L7 19h10l-1.3-3A7 7 0 0012 3z"/><path d="M9 22h6"/></svg>问画布</h3><div class="drawer-sub">支持粘贴截图 · 基于全部图元回答与操作画布</div></div><button class="x-btn" id="drawerClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chat" id="chat"><div class="chat-hint">可以直接吩咐我操作画布，也可以粘贴截图给我看：<br>「画一个 2026 年时间点」<br>「建一段 2020-2025 内容段」<br>「新建内容段，关联到已有图元」<br>「按时间讲讲这些节点的脉络」</div></div>
+  <div class="drawer-resize" id="drawerResize" title="上拉放大输入框，下拉缩小，双击复位"><span></span></div>
+  <div class="chat-bottom">
+    <div class="chat-composer" id="chatComposer">
+      <div class="chat-atts" id="chatAtts"></div>
+      <div class="chat-input">
+        <textarea id="chatText" placeholder="输入问题，可 Ctrl+V 粘贴截图"></textarea>
+        <div class="composer-foot">
+          <button class="chat-pick" id="chatImgBtn" title="附加截图（png / jpg / webp，最多 3 张，单张 ≤ 5MB）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+          <div class="chat-limit">最多 3 张 · ≤5MB · png/jpg/webp</div>
+          <button id="chatSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="chatImgInput" accept="image/png,image/jpeg,image/webp" multiple style="display:none">
 </aside>
 
 <div class="modal" id="axisModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:90vh;overflow:auto">
@@ -755,16 +869,16 @@ body.chrono-dragging,body.chrono-dragging *{cursor:move!important;user-select:no
   <input type="file" id="canvasImportInput" accept=".json,application/json" style="display:none">
 </div>
 
-<div class="modal" id="chronoModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,94vw)">
+<div class="modal" id="chronoModal" style="display:none;position:fixed;z-index:95;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,94vw)">
   <div class="modal-head"><div><h3 id="cmTitle">新增内容段</h3><p>元素自动按年份对齐到主轴，可设置颜色与线型</p></div><button class="x-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="modal-body">
-    <div class="tip" id="cmTip">内容段从「起始时间」延伸到「结束时间」，显示在主轴上方。</div>
-    <div class="field"><label>名称</label><input id="cmLabel" type="text" placeholder="如：龙门石窟 或 李白"><button class="btn" id="cmAiBtn" type="button" style="margin-top:8px">✦ AI 生成</button><div class="tip" id="cmAiTip" style="margin-top:6px">填好名称后点此，AI 会按名称自动补全起止时间 / 年份</div></div>
+    <div class="field"><label>名称</label><input id="cmLabel" type="text" placeholder="如：示例名称"><button class="btn" id="cmAiBtn" type="button" style="margin-top:8px">✦ AI 生成</button><div class="tip" id="cmAiTip" style="margin-top:6px">填好名称后点此，AI 会按名称自动补全起止时间 / 年份</div></div>
+    <div class="field"><label>正文 / 简述</label><textarea id="cmContent" class="cm-area" placeholder="填写内容、说明或事件简述…"></textarea></div>
     <div class="field" id="cmTimeField"><div class="row"><div><label id="cmFromLabel">起始时间</label><input id="cmFrom" type="text" placeholder="493"></div><div id="cmToWrap"><label id="cmToLabel">结束时间</label><input id="cmTo" type="text" placeholder="527"></div></div></div>
-    <div class="field" id="cmStyleField"><label>线型</label><select id="cmStyle"><option value="bar">宽条 / 色块</option><option value="thick">粗线</option><option value="line">细线</option><option value="dashed">虚线</option></select></div>
+    <div class="field" id="cmCardFields" style="display:none"><label>卡片位置与尺寸</label><div class="cm-grid-4"><div><label style="font-size:11px;color:var(--muted)">X</label><input id="cmX" type="number" value="160"></div><div><label style="font-size:11px;color:var(--muted)">Y</label><input id="cmY" type="number" value="120"></div><div><label style="font-size:11px;color:var(--muted)">宽</label><input id="cmW" type="number" min="120" value="240"></div><div><label style="font-size:11px;color:var(--muted)">高</label><input id="cmH" type="number" min="72" value="120"></div></div></div>
+    <div class="field" id="cmStyleField"><label>线型</label><select id="cmStyle"><option value="bar" id="cmStyleBar">宽条 / 色块</option><option value="thick">粗线</option><option value="line">细线</option><option value="dashed">虚线</option></select></div>
     <div class="field"><label>圆点 / 线条颜色</label><input type="hidden" id="cmColor" value="#2ecc71"><div class="cm-swatches" id="cmSwatches"></div></div>
     <div class="field" id="cmTextColorField"><label>文字颜色</label><input type="hidden" id="cmTextColor" value="#f0d9a8"><div class="cm-swatches" id="cmTextSwatches"></div></div>
-    <div class="field"><label>行（离轴距离）</label><input id="cmRow" type="number" min="0" max="30" value="0"></div>
     <div class="field" id="cmPointStyleField" style="display:none"><label>样式</label><select id="cmPointStyle"><option value="dot">圆点 + 虚线</option><option value="box">框 + 虚线（居中标牌）</option></select></div>
   </div>
   <div class="modal-foot"><button class="btn" id="cmToPoint" style="display:none;margin-right:8px" title="按起始时间转为时间点"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4"/></svg>转为时间点</button><button class="btn" id="cmToEra" style="display:none;margin-right:auto" title="转为时间段（显示在主轴下方）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><rect x="3" y="5" width="18" height="5" rx="1"/><path d="M3 17h18"/></svg>转为时间段</button><button class="btn danger" id="cmDelete" style="display:none">删除</button><button class="btn" data-close>取消</button><button class="btn primary" id="cmSave">创建</button></div>
@@ -955,10 +1069,15 @@ function loadLib(){
 }
 function saveLib(){try{localStorage.setItem(LIB_KEY,JSON.stringify(lib))}catch(e){};try{localStorage.setItem(LOCAL_SAVED_KEY,String(Date.now()))}catch(e){};clearTimeout(_saveTimer);_saveTimer=setTimeout(writeFile,200)}
 function getCanvasData(id){try{const r=JSON.parse(localStorage.getItem(dataKey(id)));if(r&&r.nodes)return r}catch(e){}return null}
+// 统一图元类型映射（需早于 state=load() 初始化，供规范层使用）
+const CHRONO_TYPE={era:'timeRange',span:'contentSegment',point:'timePoint'};
+const CHRONO_BAR_STYLES=['bar','thick','line','dashed','thin'];
+const CHRONO_KIND={timeRange:'era',contentSegment:'span',timePoint:'point'};
 let lib=loadLib();
 let state=load(getCanvasData(lib.activeId));
 let keyword='',tool='select',selectedId=null,selectedSA=null,linkFrom=null,hoverId=null;
-let selectedChronoId=null,editingChronoId=null,chronoOriginYear=null,chronoKind=null;
+let selectedChronoId=null,editingChronoId=null,chronoOriginYear=null,chronoKind=null,cmOrigBarStyle=null,cmStyleTouched=false;
+const CM_BAR_OPT=document.getElementById('cmStyleBar');
 const chronoToggling=new Set(); // 正在批量隐藏/展开的轴元素 id，避免动画期间重复触发
 const selectedIds=new Set(); // 多选节点 id
 const MARQUEE=document.getElementById('marquee'),MULTI_BAR=document.getElementById('multiBar');
@@ -1020,6 +1139,270 @@ function redo(){
   toast('已重做');
 }
 
+/* ===== 统一图元规范层：timeRange / contentSegment / timePoint =====
+   旧字段 kind/from/to/label 继续双写兼容；links 与 edges 始终双向同步。 */
+function chronoTypeOf(c){return (c&&(CHRONO_TYPE[c.type]||(c.type==='timeRange'||c.type==='contentSegment'||c.type==='timePoint'?c.type:CHRONO_TYPE[c.kind]))||'contentSegment')}
+/* 图元样式权限：style 为对象 {strokeWidth:0.5~8}；线型字符串迁移至 barStyle 以兼容旧数据 */
+function chronoBarStyle(c){
+  if(!c)return 'bar';
+  if(typeof c.barStyle==='string'&&CHRONO_BAR_STYLES.includes(c.barStyle))return c.barStyle;
+  if(typeof c.style==='string'&&CHRONO_BAR_STYLES.includes(c.style))return c.style;
+  return 'bar';
+}
+function clampStrokeWidth(v){
+  if(v==null||v==='')return null;
+  const n=Number(v);
+  if(!isFinite(n))return null;
+  return Math.round(Math.max(.5,Math.min(8,n))*10)/10;
+}
+function chronoStrokeWidth(c){
+  if(!c)return null;
+  if(c.style&&typeof c.style==='object'&&!Array.isArray(c.style))return clampStrokeWidth(c.style.strokeWidth);
+  return null;
+}
+function styleVarsOf(c){
+  const sw=chronoStrokeWidth(c);
+  if(sw==null)return '';
+  const dot=9+sw*2,off=-4-sw;
+  return ';--sw:'+sw+'px;--sw-dot:'+dot+'px;--sw-dot-off:'+off+'px;--sw-stem:'+sw+'px';
+}
+function chronoKindOf(t){return CHRONO_KIND[t]||'span'}
+function chronoTitle(c){return String((c&&(c.title||c.label||c.name))||'未命名')}
+function chronoHasTime(c){
+  if(!c)return false;
+  const t=chronoTypeOf(c);
+  if(t==='timePoint')return c.time&&c.time.date!=null&&isFinite(Number(c.time.date));
+  return c.time&&c.time.start!=null&&isFinite(Number(c.time.start));
+}
+function chronoStart(c){
+  if(!c)return null;
+  if(c.time&&c.time.start!=null)return c.time.start;
+  if(c.time&&c.time.date!=null)return c.time.date;
+  return c.from!=null?c.from:null;
+}
+function chronoEnd(c){
+  if(!c)return null;
+  if(c.time&&c.time.end!=null)return c.time.end;
+  if(c.time&&c.time.date!=null)return c.time.date;
+  return c.to!=null?c.to:chronoStart(c);
+}
+function chronoNum(v){
+  if(v==null||v==='')return null;
+  const n=Number(v);return Number.isFinite(n)?n:null;
+}
+function refNorm(v){
+  if(v==null)return '';
+  const s=String(v);
+  if(s.indexOf('node:')===0||s.indexOf('chr:')===0)return s;
+  return s;
+}
+function refId(ref){const s=String(ref||'');const i=s.indexOf(':');return i>=0?s.slice(i+1):s}
+function refIsChr(ref){return String(ref||'').indexOf('chr:')===0}
+function refIsNode(ref){return String(ref||'').indexOf('node:')===0}
+function normalizeTags(v){
+  if(Array.isArray(v))return v.map(x=>String(x||'').trim()).filter(Boolean);
+  if(typeof v==='string')return v.split(/[,，、;；\n]/).map(x=>x.trim()).filter(Boolean);
+  return [];
+}
+function normalizeElement(c,index){
+  c=c&&typeof c==='object'?c:{};
+  const type=chronoTypeOf(c),kind=chronoKindOf(type);
+  const time=c.time&&typeof c.time==='object'?Object.assign({},c.time):{};
+  let start=chronoNum(time.start),end=chronoNum(time.end),date=chronoNum(time.date);
+  const lf=chronoNum(c.from),lt=chronoNum(c.to);
+  if(type==='timePoint'){
+    if(date==null)date=lf!=null?lf:start;
+    start=date;end=date;time.date=date;delete time.start;delete time.end;
+  }else if(type==='timeRange'){
+    if(start==null)start=lf;
+    if(end==null)end=lt!=null?lt:start;
+    if(start!=null&&end!=null&&end<start){const tmp=start;start=end;end=tmp}
+    date=null;time.start=start;time.end=end;delete time.date;
+  }else{
+    if(start==null)start=lf;
+    if(end==null)end=lt!=null?lt:start;
+    if(start!=null&&end!=null&&end<start){const tmp=start;start=end;end=tmp}
+    if(start==null&&end==null){start=null;end=null;time.start=null;time.end=null;delete time.date}
+    else{time.start=start;time.end=end;delete time.date}
+  }
+  c.type=type;c.kind=kind;
+  c.title=chronoTitle(c);c.label=c.title;
+  c.content=typeof c.content==='string'?c.content:(c.summary!=null?String(c.summary):'');
+  c.tags=normalizeTags(c.tags);
+  c.icon=String(c.icon||'');
+  c.theme=String(c.theme||'');
+  c.color=typeof c.color==='string'&&c.color?c.color:'#2ecc71';
+  c.textColor=typeof c.textColor==='string'&&c.textColor?c.textColor:'#f0d9a8';
+  // 旧版 style 为线型字符串，迁移到 barStyle；新版 style 为样式对象 {strokeWidth}
+  c.barStyle=chronoBarStyle(c);
+  const styleObj=(c.style&&typeof c.style==='object'&&!Array.isArray(c.style))?Object.assign({},c.style):{};
+  const sw=clampStrokeWidth(styleObj.strokeWidth);
+  if(sw!=null)styleObj.strokeWidth=sw;else delete styleObj.strokeWidth;
+  c.style=styleObj;
+  c.row=Math.max(0,Number(c.row)||0);
+  c.track=Math.max(0,Number(c.track)||0);
+  c.pointStyle=c.pointStyle==='box'?'box':'dot';
+  c.offset=Number(c.offset)||0;
+  c.x=chronoNum(c.x);if(c.x==null)c.x=160+(Number(index)||0)*26;
+  c.y=chronoNum(c.y);if(c.y==null)c.y=120+(Number(index)||0)*18;
+  c.w=Math.max(120,chronoNum(c.w)||240);
+  c.h=Math.max(72,chronoNum(c.h)||120);
+  c.time=time;
+  if(type==='timePoint'){c.from=date;c.to=date}
+  else{c.from=start;c.to=end}
+  c.links=Array.isArray(c.links)?c.links.map(refNorm).filter(Boolean):[];
+  return c;
+}
+function normalizeCanvasData(data){
+  if(!data||typeof data!=='object')data={};
+  if(!Array.isArray(data.nodes))data.nodes=[];
+  if(!Array.isArray(data.chrono))data.chrono=Array.isArray(data.elements)?data.elements:[];
+  if(!Array.isArray(data.edges))data.edges=[];
+  if(!data.settings||typeof data.settings!=='object')data.settings={url:'',key:'',model:'deepseek-chat'};
+  if(data.theme!=='dark'&&data.theme!=='light')data.theme='light';
+  data.axis=normalizeAxis(data.axis||fitAxis(data.nodes));
+  if(!Array.isArray(data.subAxes))data.subAxes=[];
+  data.folds=[];
+  data.nodes=data.nodes.filter(n=>n&&typeof n==='object'&&n.id).map(n=>{
+    n.id=String(n.id);
+    n.tags=normalizeTags(n.tags);
+    n.links=Array.isArray(n.links)?n.links.map(refNorm).filter(Boolean):[];
+    return n;
+  });
+  data.chrono=data.chrono.filter(c=>c&&typeof c==='object').map((c,i)=>normalizeElement(c,i));
+  const nodeIds=new Set(data.nodes.map(n=>n.id)),chrIds=new Set(data.chrono.map(c=>c.id));
+  const exists=ref=>refIsNode(ref)?nodeIds.has(refId(ref)):refIsChr(ref)?chrIds.has(refId(ref)):false;
+  const fixRef=(v,otherSet)=>{
+    if(v==null||v==='')return '';
+    let s=String(v);
+    if(s.indexOf('node:')===0||s.indexOf('chr:')===0)return s;
+    if(nodeIds.has(s)&&!chrIds.has(s))return 'node:'+s;
+    if(chrIds.has(s)&&!nodeIds.has(s))return 'chr:'+s;
+    if(otherSet&&otherSet==='node'&&nodeIds.has(s))return 'node:'+s;
+    if(otherSet&&otherSet==='chr'&&chrIds.has(s))return 'chr:'+s;
+    return s;
+  };
+  // 没有 edges 但存在 links 时，从 links 推导连线（便于直接导入统一元素 JSON）
+  let rawEdges=data.edges.slice();
+  if(!rawEdges.length){
+    const seenLink=new Set();
+    const scan=(obj,ref)=>{if(!obj)return;(obj.links||[]).forEach(l=>{
+      const other=fixRef(l);
+      if(!exists(other)||other===ref)return;
+      const key=[ref,other].sort().join('|');
+      if(seenLink.has(key))return;seenLink.add(key);
+      rawEdges.push({id:'g'+Date.now().toString(36)+Math.random().toString(16).slice(2,6),fromRef:ref,toRef:other});
+    })};
+    data.nodes.forEach(n=>scan(n,'node:'+n.id));
+    data.chrono.forEach(c=>scan(c,'chr:'+c.id));
+  }
+  const outEdges=[],seenEdge=new Set();
+  rawEdges.forEach((g,idx)=>{
+    if(!g||typeof g!=='object')return;
+    let a=g.fromRef,b=g.toRef;
+    if(!a){
+      if(g.fromChr!=null)a='chr:'+g.fromChr;
+      else if(g.from!=null)a=fixRef(g.from,'node');
+    }
+    if(!b){
+      if(g.toChr!=null)b='chr:'+g.toChr;
+      else if(g.to!=null)b=fixRef(g.to,'node');
+    }
+    a=fixRef(a);b=fixRef(b);
+    if(!exists(a)||!exists(b)||a===b)return;
+    const key=[a,b].sort().join('|');
+    if(seenEdge.has(key))return;seenEdge.add(key);
+    const e={id:String(g.id||('g'+Date.now().toString(36)+'_'+idx+Math.random().toString(16).slice(2,5))),fromRef:a,toRef:b};
+    ['color','dash','width','label'].forEach(k=>{if(g[k]!=null)e[k]=g[k]});
+    if(refIsNode(a))e.from=refId(a);else e.fromChr=refId(a);
+    if(refIsNode(b))e.to=refId(b);else e.toChr=refId(b);
+    outEdges.push(e);
+  });
+  data.edges=outEdges;
+  // 清理失效 hiddenIn
+  data.nodes.forEach(n=>{if(n.hiddenIn&&!chrIds.has(n.hiddenIn))delete n.hiddenIn});
+  // links 由 edges 重新计算，保证双向同步、无重复
+  data.nodes.forEach(n=>n.links=[]);
+  data.chrono.forEach(c=>c.links=[]);
+  const nodeMap=new Map(data.nodes.map(n=>['node:'+n.id,n])),chrMap=new Map(data.chrono.map(c=>['chr:'+c.id,c]));
+  data.edges.forEach(e=>{
+    const a=nodeMap.get(e.fromRef)||chrMap.get(e.fromRef),b=nodeMap.get(e.toRef)||chrMap.get(e.toRef);
+    if(a&&!a.links.includes(e.toRef))a.links.push(e.toRef);
+    if(b&&!b.links.includes(e.fromRef))b.links.push(e.fromRef);
+  });
+  return data;
+}
+function edgeRefs(e){
+  if(!e)return null;
+  let a=e.fromRef,b=e.toRef;
+  if(!a){if(e.fromChr!=null)a='chr:'+e.fromChr;else if(e.from!=null)a='node:'+e.from}
+  if(!b){if(e.toChr!=null)b='chr:'+e.toChr;else if(e.to!=null)b='node:'+e.to}
+  return a&&b?{from:a,to:b}:null;
+}
+function linkRefs(fromRef,toRef){
+  if(!fromRef||!toRef||fromRef===toRef)return false;
+  const a=state.nodes.find(n=>'node:'+n.id===fromRef)||state.chrono.find(c=>'chr:'+c.id===fromRef);
+  const b=state.nodes.find(n=>'node:'+n.id===toRef)||state.chrono.find(c=>'chr:'+c.id===toRef);
+  if(!a||!b)return false;
+  if((a.type==='time'&&fromRef.indexOf('node:')===0)||(b.type==='time'&&toRef.indexOf('node:')===0)){toast('年份胶囊不参与连线',true);return false}
+  if(state.edges.some(e=>{const r=edgeRefs(e);return r&&((r.from===fromRef&&r.to===toRef)||(r.from===toRef&&r.to===fromRef))})){toast('这两个对象已经连线');return false}
+  const e={id:'g'+Date.now().toString(36)+Math.random().toString(16).slice(2,6),fromRef,toRef};
+  if(refIsNode(fromRef))e.from=refId(fromRef);else e.fromChr=refId(fromRef);
+  if(refIsNode(toRef))e.to=refId(toRef);else e.toChr=refId(toRef);
+  state.edges.push(e);
+  normalizeCanvasData(state);
+  return true;
+}
+function unlinkRefs(fromRef,toRef){
+  const before=state.edges.length;
+  state.edges=state.edges.filter(e=>{const r=edgeRefs(e);return !r||!((r.from===fromRef&&r.to===toRef)||(r.from===toRef&&r.to===fromRef))});
+  if(state.edges.length===before)return false;
+  normalizeCanvasData(state);return true;
+}
+// 统一图元创建/更新：接受 type + time + title + content + tags + links，自动兼容旧字段并同步双向关联
+function upsertChrono(spec){
+  if(!spec||typeof spec!=='object')return null;
+  let c=null;
+  if(spec.id)c=(state.chrono||[]).find(x=>x.id===spec.id);
+  if(!c&&spec.title)c=(state.chrono||[]).find(x=>x.title===spec.title||x.label===spec.title);
+  const id=c?c.id:('c'+Date.now().toString(36)+Math.random().toString(16).slice(2,6));
+  const merged=Object.assign({},c||{},spec,{id});
+  if(spec.time){delete merged.from;delete merged.to;merged.time=spec.time}
+  if(spec.title!=null){merged.title=spec.title;merged.label=spec.title}
+  const out=normalizeElement(merged,(state.chrono||[]).length);
+  if(c)Object.assign(c,out);else state.chrono.push(out);
+  if(Array.isArray(spec.links)){
+    spec.links.forEach(ref=>{
+      let target=refNorm(ref);
+      if(target!==spec.id&&!refIsChr(target)&&!refIsNode(target)){
+        const n=(state.nodes||[]).find(x=>x.id===ref||x.title===ref);
+        const t=(state.chrono||[]).find(x=>x.id===ref||x.title===ref||x.label===ref);
+        if(n)target='node:'+n.id;
+        else if(t)target='chr:'+t.id;
+        else return;
+      }
+      const a='chr:'+id;
+      if(target===a)return;
+      if(state.edges.some(e=>{const r=edgeRefs(e);return r&&((r.from===a&&r.to===target)||(r.from===target&&r.to===a))}))return;
+      const e={id:'g'+Date.now().toString(36)+Math.random().toString(16).slice(2,7),fromRef:a,toRef:target};
+      if(refIsNode(a))e.from=refId(a);else e.fromChr=refId(a);
+      if(refIsNode(target))e.to=refId(target);else e.toChr=refId(target);
+      state.edges.push(e);
+    });
+    normalizeCanvasData(state);
+  }
+  return out;
+}
+// 供 AI 工具调用阅读的紧凑画布清单
+function canvasBrief(){
+  const chr=(state.chrono||[]).map(c=>({
+    id:c.id,type:chronoTypeOf(c),title:c.title,time:c.time,
+    content:(c.content||'').slice(0,120),tags:c.tags||[],theme:c.theme||'',links:c.links||[],style:c.style||{}
+  }));
+  const nodes=(state.nodes||[]).map(n=>({id:n.id,type:n.type,title:n.title||n.text||'',year:n.year,links:n.links||[]}));
+  return JSON.stringify({elements:chr,nodes:nodes});
+}
+
 function load(preset){
   let data=preset;
   if(!data)try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.nodes)data=r}catch(e){}
@@ -1039,6 +1422,7 @@ function load(preset){
   data.folds=[]; // 旧折叠组已取消，加载时清空并让原有成员全部正常显示
   if(!Array.isArray(data.chrono))data.chrono=[];
   if(data.theme!=='light'&&data.theme!=='dark')data.theme='light';
+  normalizeCanvasData(data); // 统一升级为 type + time + title + content + tags + links 结构，双向同步 links/edges
   return data;
 }
 // —— 本地存储：只写当前画布一份数据，避免 KEY/画布双写导致容量翻倍 ——
@@ -1167,7 +1551,52 @@ async function restoreFromFile(){
     if(!lib.items.some(x=>x.id===lib.activeId))lib.activeId=lib.items[0].id;
     const c=b.canvases[lib.activeId];
     if(c&&c.nodes){state=load(c);view=state.view||view;selectedId=null;selectedSA=null;selectedChronoId=null;closeInspector();applyTheme();render();applyView()}
-  }catch(e){}finally{_fileOK=true;clearUndo();_lastSnap=snapContent();updateUndoBtns()}
+  }catch(e){}finally{_fileOK=true;clearUndo();_lastSnap=snapContent();updateUndoBtns();backfillPptxCovers()}
+}
+/* PPT 封面补全：存量文件没有 cover 的，请求后端按需生成（静默，不进撤销栈；
+   封面 jpg 落盘后后端会缓存，之后只发一次请求）。 */
+let _coverBusy=false;
+async function backfillPptxCovers(){
+  if(_coverBusy||!LOCAL_SERVER)return;
+  _coverBusy=true;
+  try{
+    const canvasId=lib.activeId;
+    const jobs=[];
+    (state.nodes||[]).forEach(n=>{
+      if(n.type!=='file'||!n.files)return;
+      n.files.forEach(f=>{
+        const ext=(f.ext||(f.name||'').split('.').pop()||'').toLowerCase();
+        if(!f.cover&&ext==='pptx'&&f.name)jobs.push(f);
+      });
+    });
+    let changed=false;
+    for(const f of jobs.slice(0,20)){
+      try{
+        // 磁盘上文件名是上传时的 fid（如 20261207102651_fbda5e5017.pptx），不是显示名：
+        // 从 f.url 取真实文件名，取不到再用 id+ext 兜底
+        let disk='';
+        if(f.url)disk=decodeURIComponent(String(f.url).split('/').pop()||'');
+        if(!disk&&f.id)disk=f.id+(f.ext?'.'+f.ext:'');
+        if(!disk||!/\.(pptx|ppt)$/i.test(disk)){disk='x.pptx'}
+        const r=await fetch('/api/cover?file='+encodeURIComponent(disk)+'&t='+Date.now());
+        const d=await r.json();
+        if(d&&d.ok&&d.cover){f.cover=d.cover;changed=true}
+      }catch(e){}
+    }
+    if(changed&&lib.activeId===canvasId){
+      // state 可能已被文件恢复重建：把封面同步回当前 state 里的同名文件
+      (state.nodes||[]).forEach(n=>{
+        if(n.type!=='file'||!n.files)return;
+        n.files.forEach(f2=>{
+          const src=jobs.find(j=>j.name===f2.name);
+          if(src&&src.cover&&!f2.cover)f2.cover=src.cover;
+        });
+      });
+      try{localStorage.setItem(dataKey(canvasId),JSON.stringify(state))}catch(e){}
+      writeFile(); // 持久化到 data/data.json
+      render();
+    }
+  }finally{_coverBusy=false}
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function catOf(id){return CATS.find(c=>c.id===id)||CATS[CATS.length-1]}
@@ -1184,7 +1613,8 @@ function matches(n){
 // 搜索命中轴元素（时间段/内容段/时间点）：标签含关键词，或关联节点含关键词
 function chronoSearchMatch(c){
   if(!keyword||!c)return false;
-  if((c.label||'').toLowerCase().includes(keyword))return true;
+  const hay=[c.title,c.label,c.content,c.theme,c.icon,(c.tags||[]).join(' ')].join(' ').toLowerCase();
+  if(hay.includes(keyword))return true;
   return chronoLinkedNodes(c.id).some(n=>{
     if(n.type==='ai')return false;
     return ((n.title||'')+(n.text||'')+(n.summary||'')+(n.caption||'')).toLowerCase().includes(keyword);
@@ -1424,11 +1854,13 @@ function applyMarquee(){
 }
 function deleteSelected(){
   const ids=[...selectedIds];if(!ids.length)return;
-  if(!confirm('删除选中的 '+ids.length+' 个节点？与之相连的线也会移除。'))return;
+  const picked=state.nodes.filter(n=>ids.includes(n.id));
+  const onlyFiles=picked.length===ids.length&&picked.every(n=>n.type==='file');
+  if(!onlyFiles&&!confirm('删除选中的 '+ids.length+' 个节点？与之相连的线也会移除。'))return;
   state.nodes=state.nodes.filter(n=>!ids.includes(n.id));
   state.edges=state.edges.filter(g=>!ids.includes(g.from)&&!ids.includes(g.to));
   selectedIds.clear();selectedId=null;updateMultiBar();closeInspector();
-  save();render();toast('已删除 '+ids.length+' 个节点');
+  save();render();toast('已删除 '+ids.length+(onlyFiles?' 个文件':' 个节点'));
 }
 function render(){
   const wrap=document.getElementById('nodes');
@@ -1438,9 +1870,11 @@ function render(){
     if(n.hiddenIn)return; // 已隐藏到轴元素内的节点不渲染
     const c=catOf(n.cat);
     // 关联轴元素：文本框、卡片、图片、文件、AI 节点通用——边框取色、来源徽标、隐藏按钮
-    const lk=linkedChronoOf(n.id);
+    const lks=linkedChronosOf(n.id);
+    const lk=lks[0]||null;
+    const multiLink=lks.length>1;
     const linkStyle=lk?';--ncolor:'+(lk.color||'#2ecc71')+';':'';
-    const linkCls=lk?' haslink':'';
+    const linkCls=lk?(' haslink'+(multiLink?' hasmulti':'')):'';
     const srcBadge=lk?'<div class="note-src" title="已关联：'+esc(lk.label||'轴元素')+'（点击徽标可断开关联）"><span class="dot"></span><span class="txt">'+esc(lk.label||'轴元素')+'</span><button class="note-tool" data-act="noteUnlink" title="断开关联" style="width:18px;min-width:18px;height:18px;padding:0;font-size:12px">×</button></div>':'';
     const hideBtn=lk?'<button class="note-tool note-hide" data-act="noteHide" title="隐藏到「'+esc(lk.label||'轴元素')+'」">'+eyeOffSvg+'</button>':'';
     const nodeHideBtn=lk?'<button class="na node-hide" data-act="noteHide" title="隐藏到「'+esc(lk.label||'轴元素')+'」">'+eyeOffSvg+'</button>':'';
@@ -1481,21 +1915,24 @@ function render(){
     }else if(n.type==='file'){
       const files=n.files||[];
       const allImg=files.length>0&&files.every(f=>fileMeta(f).img);
+      const fileHideBtn=lk?'<div class="box-actions"><button class="bo node-hide" data-act="noteHide" title="隐藏到「'+esc(lk.label||'轴元素')+'」">'+eyeOffSvg+'</button></div>':'';
       const list=files.map(f=>{
-        const m=fileMeta(f),sz=fileCardSize(f),img=!!m.img;
+        const m=fileMeta(f),sz=fileCardSize(f),img=!!m.img,cov=!img&&!!f.cover;
         const style=(img?'':'width:'+sz.w+'px;height:'+sz.h+'px;')+'--fc:'+m.color;
-        return '<div class="file-card'+(img?' has-img img-only':'')+'" data-file="'+esc(f.id||'')+'" data-open="'+esc(f.url)+'" data-fname="'+esc(f.name||'')+'" style="'+style+'" title="单击选择，双击打开：'+esc(f.name||'')+'">'
-          +(img?'<img class="fc-img" src="'+esc(f.url)+'" alt="" draggable="false">'
-            :'<span class="fc-badge">'+esc(m.label)+'</span>'
-              +'<button class="fc-add" data-act="addfile" title="添加文件">+</button>'
-              +'<button class="fc-del" data-act="delfile" data-fid="'+esc(f.id||'')+'" title="移除文件">×</button>'
-              +'<div class="fc-type">'+esc(m.label)+'</div>'
-              +'<div class="fc-foot"><b>'+esc(f.name||'未命名文件')+'</b><small>'+fmtSize(f.size)+' · 双击打开</small></div>')
+        return '<div class="file-card'+(img?' has-img img-only':(cov?' has-img':''))+'" data-file="'+esc(f.id||'')+'" data-open="'+esc(f.url)+'" data-fname="'+esc(f.name||'')+'" style="'+style+'" title="单击选择，双击打开：'+esc(f.name||'')+'">'
+          +((img||cov)?'<img class="fc-img" src="'+esc(img?f.url:f.cover)+'" alt="" draggable="false">':'')
+          +(img?'':'<span class="fc-badge">'+esc(m.label)+'</span>'
+            +'<button class="fc-add" data-act="addfile" title="添加文件">+</button>'
+            +'<button class="fc-del" data-act="delfile" data-fid="'+esc(f.id||'')+'" title="移除文件">×</button>'
+            +(cov?'':'<div class="fc-type">'+esc(m.label)+'</div>')
+            +'<div class="fc-foot"><b>'+esc(f.name||'未命名文件')+'</b><small>'+fmtSize(f.size)+' · 双击打开</small></div>')
           +'</div>';
       }).join('');
-      h+='<div class="contentbox file'+(allImg?' imgfile':'')+dim+sel+gcls+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px'+gstyle+'">'
-        +(files.length?'<div class="file-grid">'+list+'</div>':'<div class="fdrop" data-pickfile>'+fileIconSvg+'<span>双击上传文件</span><small>单击选中 · 双击上传<br>Word / PDF / Excel / PPT / 图片等</small></div>')
-        +(allImg?'<div class="anchor c" title="拖到时间轴建立连线"></div>':'')
+      h+='<div class="contentbox file'+(allImg?' imgfile':'')+dim+sel+gcls+linkCls+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px'+gstyle+linkStyle+'">'
+        +(files.length?'<div class="file-grid">'+list+'</div>':'<div class="fdrop" data-pickfile title="双击上传文件（Word / PDF / Excel / PPT / 图片等）">'+fileIconSvg+'</div>')
+        +'<div class="anchor l" title="拖到内容段/时间点/时间段建立关联"></div>'
+        +'<div class="anchor r" title="拖到内容段/时间点/时间段建立关联"></div>'
+        +fileHideBtn
         +'</div>';
     }else if(n.type==='ai'){
       const chats=(n.chat||[]).map(m=>{
@@ -1558,8 +1995,6 @@ function edgeAnchor(n,towardX){
   if(n.type==='file'){
     const el=document.querySelector('[data-id="'+n.id+'"].contentbox.file');
     const w=el&&el.offsetWidth||150,h=el&&el.offsetHeight||112;
-    const fs=n.files||[];
-    if(fs.length&&fs.every(f=>fileMeta(f).img))return{x:n.x,y:n.y+h/2};
     return{x:n.x+(towardX>n.x+w/2?w:0),y:n.y+h/2};
   }
   if(n.type==='time')return{x:n.x+48,y:n.y};
@@ -1626,11 +2061,13 @@ function edgePath(pa,pb,fromAxis){
   const mx=(pa.x+pb.x)/2;
   return{d:'M'+pa.x+','+pa.y+' C'+mx+','+pa.y+' '+mx+','+pb.y+' '+pb.x+','+pb.y,mx,my:(pa.y+pb.y)/2};
 }
-// 便签 → 轴元素（内容段 / 时间点 / 时间段）关联：edge 结构为 {from:noteId, toChr:chrId}
-function linkedChronoOf(noteId){
-  const e=(state.edges||[]).find(g=>g.from===noteId&&g.toChr);
-  return e?((state.chrono||[]).find(c=>c.id===e.toChr)||null):null;
+// 节点 → 轴元素（内容段 / 时间点 / 时间段）关联：edge 结构为 {from:noteId, toChr:chrId}
+function linkedChronosOf(noteId){
+  const ids=new Set();
+  (state.edges||[]).forEach(g=>{if(g.from===noteId&&g.toChr)ids.add(g.toChr)});
+  return Array.from(ids).map(id=>(state.chrono||[]).find(c=>c.id===id)).filter(Boolean);
 }
+function linkedChronoOf(noteId){return linkedChronosOf(noteId)[0]||null}
 function chronoAnchor(c){
   if(!c)return null;
   const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');
@@ -1639,8 +2076,14 @@ function chronoAnchor(c){
   const r=solid.getBoundingClientRect(),vr=document.getElementById('viewport').getBoundingClientRect();
   return{x:(r.left+r.width/2-vr.left-view.x)/view.scale,y:(r.top+r.height/2-vr.top-view.y)/view.scale};
 }
-// 隐藏到某轴元素里的节点（便签/卡片等，任意类型）
-function hiddenNotesOf(chrId){return (state.nodes||[]).filter(n=>n.hiddenIn===chrId&&n.type!=='time')}
+// 隐藏到某轴元素里的节点；多关联文件在任一关联内容段处都可展开
+function hiddenNotesOf(chrId){
+  return (state.nodes||[]).filter(n=>{
+    if(!n.hiddenIn||n.type==='time')return false;
+    if(n.hiddenIn===chrId)return true;
+    return (state.edges||[]).some(g=>g.from===n.id&&g.toChr===chrId);
+  });
+}
 // 关联到某轴元素的所有节点（含已隐藏的）；用于常驻图标的一键隐藏/展开
 function chronoLinkedNodes(chrId){
   const ids=new Set();
@@ -1703,6 +2146,7 @@ function followEdgeAnimation(noteId,chrId,duration,fadeOut,delay){
 function renderEdges(){
   const g=document.getElementById('edges');
   const map={};state.nodes.forEach(n=>map[n.id]=n);
+  const chrStroke=id=>chronoStrokeWidth((state.chrono||[]).find(x=>x.id===id));
   const focusId=hoverId||selectedId;
   let h='';
   state.edges.forEach(e=>{
@@ -1718,7 +2162,9 @@ function renderEdges(){
       const dim=!matches(a)?' dim':'';
       const touched=focusId&&e.from===focusId;
       const aop=animEdgeOpacity[e.from];
-      const opStyle=aop!=null?';opacity:'+aop:'';
+      let opStyle=aop!=null?';opacity:'+aop:'';
+      const linkSw=chrStroke(e.toChr);
+      if(linkSw!=null)opStyle+=';stroke-width:'+linkSw+'px';
       h+='<path class="edge chrLink'+dim+(touched?' hl':'')+'" data-edge="'+e.id+'" d="'+path.d+'" style="--ec:'+color+opStyle+'"/>';
       // 便签端 + 色块端连接点，都取线段色（动画时节点端圆点跟随并淡出）
       h+='<circle class="chrLinkDot'+dim+'" cx="'+pa.x+'" cy="'+pa.y+'" r="4.5" style="fill:'+color+opStyle+'"/>';
@@ -1748,6 +2194,8 @@ function renderEdges(){
     let style='';
     if(color)style+='--ec:'+color+';';
     if(dash)style+='stroke-dasharray:'+dash+';';
+    const edgeSw=chrStroke(e.fromChr)||chrStroke(e.toChr);
+    if(edgeSw!=null)style+='stroke-width:'+edgeSw+';';
     h+='<path class="edge'+dim+hl+'" data-edge="'+e.id+'" d="'+path.d+'"'+(style?' style="'+style+'"':'')+'/>';
     h+='<g class="edge-cut'+dim+'" data-cut="'+e.id+'" transform="translate('+path.mx+','+path.my+')" title="点击断开连线"><circle class="cut-bg" r="9"/><path class="cut-mark" d="M-3,-3 L3,3 M3,-3 L-3,3"/></g>';
   });
@@ -1812,7 +2260,7 @@ function chronoAutoRows(list,vert){
     if(side==='above'){
       // 1) 内容段先分行：细线（line/thin/dashed）优先吸附主轴（占据贴近轴的低行），
       //    其次是粗线（thick/bar）；同类内起始时间在前的优先，起点相同再按区间长度降序
-      const thinSpan=c=>c.style==='line'||c.style==='thin'||c.style==='dashed';
+      const thinSpan=c=>{const bs=chronoBarStyle(c);return bs==='line'||bs==='thin'||bs==='dashed'};
       const spans=grp.filter(x=>x.c.kind==='span').sort((a,b)=>
         (thinSpan(a.c)?0:1)-(thinSpan(b.c)?0:1)||a.along-b.along||(b.end-b.start)-(a.end-a.start));
       const lanes=[];
@@ -1883,7 +2331,7 @@ function belowAutoRows(){
     const p1=posOf(from),p2=posOf(to);
     const along=Math.min(p1,p2),len=Math.max(2,Math.abs(p2-p1));
     const labelW=(c.label||'未命名').length*13+14;
-    const isThin=(c.style==='line'||c.style==='thin'||c.style==='dashed');
+    const bs=chronoBarStyle(c),isThin=(bs==='line'||bs==='thin'||bs==='dashed');
     // 细线的标签在框外，需要按标签宽度占位防遮挡；宽色块标签在框内，用真实区间
     items.push({id:c.id,from:from,to:to,start:along,end:along+(isThin?Math.max(len,labelW):len),row:Number(c.row)||0});
   });
@@ -1982,6 +2430,24 @@ function chronoDurationText(c){
   const unit=u==='month'?'个月':UNIT_LABEL[u];
   return '时长 '+n+' '+unit;
 }
+// 无日期内容段 → 画布区间卡片（可自由拖动、缩放、连线关联）
+function renderChronoCard(c){
+  const color=c.color||'#2ecc71';
+  const x=Number(c.x)||160,y=Number(c.y)||120,w=Math.max(120,Number(c.w)||240),h=Math.max(72,Number(c.h)||120);
+  const sel=selectedChronoId===c.id?' selected':'';
+  const icon=c.icon?esc(c.icon)+' ':'';
+  const tags=(c.tags||[]).slice(0,5).map(t=>'<span class="cardtag">'+esc(t)+'</span>').join('');
+  const tip=esc(c.title||'未命名')+(c.theme?' · '+esc(c.theme):'')+'（双击编辑，拖动移动，右下角缩放，右侧圆点连线）';
+  return '<div class="chr card contentSegment h'+sel+'" data-chr="'+esc(c.id)+'" title="'+tip+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;color:'+color+';--bg:'+color+styleVarsOf(c)+'">'
+    +'<div class="cardbody" style="background:'+color+';color:'+autoTextColor(color)+'">'
+      +'<div class="cardhead"><span class="cardicon">'+icon+'</span><span>'+esc(c.title||'未命名')+'</span>'+(c.theme?'<span class="cardtheme">'+esc(c.theme)+'</span>':'')+'</div>'
+      +'<div class="cardtext">'+esc(c.content||'')+'</div>'
+      +(tags?'<div class="cardtags">'+tags+'</div>':'')
+    +'</div>'
+    +'<span class="chrAnchor" data-chr-anchor="'+esc(c.id)+'" title="拖到其它节点或图元建立关联"></span>'
+    +'<span class="cardresize" data-card-resize="'+esc(c.id)+'" title="拖动缩放卡片"></span>'
+    +'</div>';
+}
 function renderChrono(){
   const wrap=document.getElementById('chrono');
   if(!wrap)return;
@@ -1991,25 +2457,36 @@ function renderChrono(){
   const belowRows=belowAutoRows();
   let h='';
   list.forEach(c=>{
+    if(chronoTypeOf(c)==='contentSegment'&&!chronoHasTime(c)){h+=renderChronoCard(c);return}
     const from=c.from,to=c.to==null?c.from:c.to;
     const p1=posOf(from),p2=posOf(to);
     const along=Math.min(p1,p2),len=Math.max(2,Math.abs(p2-p1));
-    const crow=c.kind==='era'
+    const trackOff=Math.max(0,Number(c.track)||0);
+    const crow=(c.kind==='era'
       ? (belowRows[c.id]!=null?belowRows[c.id]:(Number(c.row)||0))
-      : (autoRows[c.id]!=null?autoRows[c.id]:(Number(c.row)||0));
+      : (autoRows[c.id]!=null?autoRows[c.id]:(Number(c.row)||0)))+trackOff;
     // 时间点支持长按手动拖动调整离轴位置：offset 为手动像素偏移（朝主轴方向为正），叠加在自动错行之上
     const offset=c.kind==='point'?(Number(c.offset)||0):0;
     const cross=chronoRowY(c.kind,crow)+offset;
     const color=c.color||'#2ecc71';
     // 文字实际背景：横向时间段宽色块的标签在色块内 → 色块色；其余标签在画布上 → 画布背景色
     const canvasBg=state.theme==='dark'?'#1e2b3a':'#f7f5f1';
-    const labelBg=(c.kind==='era'&&c.style!=='line'&&c.style!=='thin'&&!vert)?color:canvasBg;
+    const bs=chronoBarStyle(c);
+    const labelBg=(c.kind==='era'&&bs!=='line'&&bs!=='thin'&&bs!=='dashed'&&!vert)?color:canvasBg;
     // 自动反色：浅背景用深字、深背景用白字；用户显式选过文字色（非默认米色）则尊重手动设置
     const manualTxt=c.textColor;
     const txtColor=(manualTxt&&manualTxt!=='#f0d9a8')?manualTxt:autoTextColor(labelBg);
     const dim='';
     const sel=selectedChronoId===c.id?' selected':'';
-    const style=c.style||'bar';
+    const style=bs;
+    // 两端调节手柄尺寸与位置均按 .bar 实际厚度联动，中心严格对齐线段中心
+    const barThick=style==='dashed'?1:((style==='line'||style==='thin')?3:(c.kind==='era'?30:6));
+    const thick=barThick;
+    const hh=thick<=3?6:thick<=8?8:thick<=15?15:22;
+    const hw=thick<=3?4:thick<=8?5:thick<=15?7:9;
+    const hr=thick<=3?2:thick<=8?2.5:thick<=15?3:4;
+    const hs=thick<=3?'none':(thick<=8?'0 1px 2px rgba(0,0,0,.25)':'0 1px 5px rgba(0,0,0,.35)');
+    const handleVars=';--hh:'+hh+'px;--hw:'+hw+'px;--hr:'+hr+'px;--hs:'+hs+';--barMid:'+(barThick/2)+'px';
     const label=esc(c.label||'');
     const labelHtml='<span class="lbl" style="color:'+txtColor+'">'+label+'</span>';
     const cls='chr '+c.kind+' '+(vert?'v':'h')+dim+sel;
@@ -2017,11 +2494,18 @@ function renderChrono(){
     const durHtml=durTxt?'<span class="chrDur" style="background:'+color+';color:'+autoTextColor(color)+'">'+durTxt+'</span>':'';
     const title=esc((c.label||'未命名')+'：'+formatValue(from)+(to!==from?' → '+formatValue(to):'')
       +(durTxt?'（'+durTxt+'）':'')
-      +(c.kind==='point'?'（单击选中，双击编辑，长按可上下拖动位置）':'（单击选中，双击编辑）'));
+      +(c.kind==='point'?'（单击选中，双击编辑，拖动改期 / 长按上下微调位置）':'（单击选中，双击编辑，拖动两端改期）'));
+    const htags=(c.tags||[]).slice(0,6).map(t=>'<span class="htag">'+esc(t)+'</span>').join('');
+    const hoverHtml=c.kind==='point'
+      ? '<div class="chrHover"><b>'+(c.icon?esc(c.icon)+' ':'')+esc(c.title||'未命名')+'</b>'+(c.content?'<p>'+esc(c.content)+'</p>':'')+(htags?'<div class="htags">'+htags+'</div>':'')+'</div>'
+      : '';
+    const handles=c.kind!=='point'
+      ? '<span class="chrHandle l" data-chr-handle="l" title="拖动调整起始时间（吸附刻度）"></span><span class="chrHandle r" data-chr-handle="r" title="拖动调整结束时间（吸附刻度）"></span>'
+      : '';
     if(vert){
       const boxStyle=c.kind==='point'
-        ? 'top:'+along+'px;left:'+cross+'px;width:10px;height:2px;z-index:5'
-        : 'top:'+along+'px;left:'+cross+'px;height:'+len+'px';
+        ? 'top:'+along+'px;left:'+cross+'px;width:10px;height:2px;z-index:5'+styleVarsOf(c)
+        : 'top:'+along+'px;left:'+cross+'px;height:'+len+'px'+handleVars+styleVarsOf(c);
       if(c.kind==='point'){
         if(c.pointStyle==='box'){
           // 竖向框式：标牌右端中央小三角尖端在容器 left+35，虚线从尖端向右延伸到主轴 AXIS_X；角/虚线同色
@@ -2030,26 +2514,25 @@ function renderChrono(){
           h+='<div class="'+cls+' box" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
             +'<span class="stem" style="'+stemStyle+'"></span>'
             +'<span class="boxwrap"><span class="box" style="background:'+color+';color:'+boxTxt+'">'+label+'</span><span class="arrow" style="border-left-color:'+color+'"></span></span>'
-            +'</div>';
+            +hoverHtml+'</div>';
         }else{
           const stemStyle='left:35px;width:'+Math.max(2,15+AXIS_GAP+crow*POINT_ROW_H-offset)+'px;border-top-color:'+color;
           h+='<div class="'+cls+'" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
             +'<span class="stem" style="'+stemStyle+'"></span><span class="dot" style="background:'+color+'"></span>'
-            +labelHtml+'</div>';
+            +labelHtml+hoverHtml+'</div>';
         }
       }else{
         const isBar=style==='bar';
-        const thick=isBar?(c.kind==='era'?30:15):(style==='thick'?8:style==='dashed'?2:3);
-        const slimCls=isBar?'':' line';
+        const slimCls=isBar?'':(style==='dashed'?' dash':' line');
         const bg=style==='dashed'?'repeating-linear-gradient(180deg,'+color+' 0 6px,transparent 6px 12px)':color;
         h+='<div class="'+cls+'" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
           +'<span class="bar'+slimCls+'" style="width:'+thick+'px;background:'+bg+'"></span>'
-          +labelHtml+durHtml+'</div>';
+          +labelHtml+durHtml+handles+'</div>';
       }
     }else{
       const boxStyle=c.kind==='point'
-        ? 'left:'+along+'px;top:'+cross+'px;width:2px;height:48px;z-index:5'
-        : 'left:'+along+'px;top:'+cross+'px;width:'+len+'px;height:'+(c.kind==='era'?32:20)+'px';
+        ? 'left:'+along+'px;top:'+cross+'px;width:2px;height:48px;z-index:5'+styleVarsOf(c)
+        : 'left:'+along+'px;top:'+cross+'px;width:'+len+'px;height:'+(c.kind==='era'?32:20)+'px'+handleVars+styleVarsOf(c);
       if(c.kind==='point'){
         if(c.pointStyle==='box'){
           // 横向框式：标牌中心对准 along，底部中央小三角尖端在容器 top+30，虚线从尖端落到主轴 AXIS_Y；角/虚线同色
@@ -2058,21 +2541,20 @@ function renderChrono(){
           h+='<div class="'+cls+' box" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
             +'<span class="stem" style="'+stemStyle+'"></span>'
             +'<span class="boxwrap"><span class="box" style="background:'+color+';color:'+boxTxt+'">'+label+'</span><span class="arrow" style="border-top-color:'+color+'"></span></span>'
-            +'</div>';
+            +hoverHtml+'</div>';
         }else{
           const stemStyle='top:10px;bottom:auto;height:'+Math.max(2,40+AXIS_GAP+crow*POINT_ROW_H-offset)+'px;border-left-color:'+color;
           h+='<div class="'+cls+'" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
             +'<span class="stem" style="'+stemStyle+'"></span><span class="dot" style="background:'+color+'"></span>'
-            +labelHtml+'</div>';
+            +labelHtml+hoverHtml+'</div>';
         }
       }else{
         const isBar=style==='bar';
-        const thick=isBar?(c.kind==='era'?30:15):(style==='thick'?8:style==='dashed'?2:3);
-        const slimCls=isBar?'':' line';
+        const slimCls=isBar?'':(style==='dashed'?' dash':' line');
         const bg=style==='dashed'?'repeating-linear-gradient(90deg,'+color+' 0 6px,transparent 6px 12px)':color;
         h+='<div class="'+cls+'" data-chr="'+esc(c.id)+'" style="'+boxStyle+'" title="'+title+'">'
           +'<span class="bar'+slimCls+'" style="height:'+thick+'px;background:'+bg+'"></span>'
-          +labelHtml+durHtml+'</div>';
+          +labelHtml+durHtml+handles+'</div>';
       }
     }
   });
@@ -2084,7 +2566,7 @@ function renderChrono(){
     const linked=chronoLinkedNodes(c.id);
     const hit=chronoSearchMatch(c);
     if(!linked.length&&!hit)return;
-    const hidden=linked.filter(n=>n.hiddenIn===c.id);
+    const hidden=hiddenNotesOf(c.id);
     const hasHidden=hidden.length>0;
     // 图标统一放在色块首端左上方，避免遮挡内容段/标牌文字
     const p=chronoFrontPoint(c,{x:-1e9,y:-1e9});if(!p)return;
@@ -2395,8 +2877,9 @@ window.addEventListener('pointermove',e=>{
     drag.moved=true;renderEdges();
   }else if(drag.mode==='link'){
     let ex=(e.clientX-r.left-view.x)/view.scale,ey=(e.clientY-r.top-view.y)/view.scale;
-    const a=state.nodes.find(x=>x.id===linkFrom);
-    if(a){
+    const fromChr=String(linkFrom||'').indexOf('chr:')===0?(state.chrono||[]).find(x=>x.id===linkFrom.slice(4)):null;
+    const a=fromChr?null:state.nodes.find(x=>x.id===linkFrom);
+    if(a||fromChr){
       // 悬停在轴元素色块上：预览线吸附到色块中心，并高亮目标
       if(drag.mode==='link'){
         document.querySelectorAll('#chrono .chr.linkHover').forEach(x=>x.classList.remove('linkHover'));
@@ -2409,16 +2892,18 @@ window.addEventListener('pointermove',e=>{
           if(ap){ex=ap.x;ey=ap.y}
         }
       }
-      if(drag.mode==='link'&&a.year!=null){
+      if(drag.mode==='link'&&a&&a.year!=null){
         // 靠近主轴时，预览线吸附到该节点年份对应的连接点
         let snap=null;
         const ap=posOf(a.year);
         if(nearMainAxis(ex,ey,40))snap=axisPointAt(ex,ey,ap);
         if(snap){ex=snap.x;ey=snap.y}
       }
-      const pa=edgeAnchor(a,ex);
-      const fromAxis=a.type==='time';
-      const path=edgePath(pa,{x:ex,y:ey},fromAxis);
+      const pa=fromChr
+        ? (chronoHasTime(fromChr)?chronoAnchor(fromChr):{x:(Number(fromChr.x)||160)+(Number(fromChr.w)||240),y:(Number(fromChr.y)||120)+(Number(fromChr.h)||120)/2})
+        : edgeAnchor(a,ex);
+      const fromAxis=a?a.type==='time':false;
+      const path=edgePath(pa||{x:ex,y:ey},{x:ex,y:ey},fromAxis);
       const p=document.getElementById('tmpEdge');
       p.style.display='block';p.setAttribute('d',path.d);
     }
@@ -2464,12 +2949,16 @@ window.addEventListener('pointerup',e=>{
       });
       if(bestId)chrEl=document.querySelector('#chrono [data-chr="'+bestId+'"]');
     }
+    const fromChrRef=String(linkFrom||'').indexOf('chr:')===0?linkFrom:null;
     if(chrEl&&linkFrom){
-      linkNoteToChrono(linkFrom,chrEl.dataset.chr);
+      if(fromChrRef)linkRefs(fromChrRef,'chr:'+chrEl.dataset.chr);
+      else linkNoteToChrono(linkFrom,chrEl.dataset.chr);
     }else{
       const target=el&&el.closest('.node,.contentbox');
-      if(target&&linkFrom&&target.dataset.id!==linkFrom)addEdge(linkFrom,target.dataset.id);
-      else if(linkFrom&&!target){
+      if(target&&linkFrom){
+        if(fromChrRef)linkRefs(fromChrRef,'node:'+target.dataset.id);
+        else if(target.dataset.id!==linkFrom)addEdge(linkFrom,target.dataset.id);
+      }else if(linkFrom&&!target&&!fromChrRef){
         // 拖到空白处松开：在该位置新建一个便签节点，并与起点建立连线
         const r=vp.getBoundingClientRect();
         const p={x:(e.clientX-r.left-view.x)/view.scale,y:(e.clientY-r.top-view.y)/view.scale,from:linkFrom};
@@ -2648,11 +3137,32 @@ function bindSwatch(boxId,inputId){
 }
 bindSwatch('cmSwatches','cmColor');
 bindSwatch('cmTextSwatches','cmTextColor');
+function renderChronoLinkPicker(cid){
+  const box=document.getElementById('cmLinks');if(!box)return;
+  const self=cid?'chr:'+cid:null;
+  const linked=ref=>self&&(state.edges||[]).some(e=>{const r=edgeRefs(e);return r&&((r.from===self&&r.to===ref)||(r.to===self&&r.from===ref))});
+  let h='';
+  (state.nodes||[]).filter(n=>n.type!=='time').forEach(n=>{
+    const ref='node:'+n.id;
+    h+='<label class="cm-link-item"><input type="checkbox" data-ref="'+esc(ref)+'"'+(linked(ref)?' checked':'')+'><span>'+esc(n.title||n.text||'未命名节点')+'</span></label>';
+  });
+  (state.chrono||[]).filter(c=>c.id!==cid).forEach(c=>{
+    const ref='chr:'+c.id;
+    h+='<label class="cm-link-item"><input type="checkbox" data-ref="'+esc(ref)+'"'+(linked(ref)?' checked':'')+'><span>'+esc(c.title||c.label||'未命名')+'</span></label>';
+  });
+  box.innerHTML=h||'<div class="cm-empty">暂无可关联的节点或图元</div>';
+}
+function syncChronoNoDateFields(c){
+  const g=x=>document.getElementById(x);
+  const noDate=!!(c&&chronoKindOf(chronoTypeOf(c))==='span'&&!chronoHasTime(c));
+  const row=g('cmTimeField')&&g('cmTimeField').querySelector('.row');if(row)row.style.display=noDate?'none':'flex';
+  g('cmCardFields').style.display=noDate?'block':'none';
+}
 function openChronoModal(kind,id){
   editingChronoId=id||null;
   const g=x=>document.getElementById(x);
   const c=id?(state.chrono||[]).find(x=>x.id===id):null;
-  const k=c?c.kind:kind;
+  const k=c?chronoKindOf(chronoTypeOf(c)):kind;
   chronoKind=k;
   const titles={span:'内容段',point:'时间点',era:'时间段'};
   g('cmTitle').textContent=(c?'编辑':'新增')+titles[k];
@@ -2660,52 +3170,84 @@ function openChronoModal(kind,id){
   g('cmDelete').style.display=c?'inline-flex':'none';
   g('cmToPoint').style.display=(c&&k==='span')?'inline-flex':'none';
   g('cmToEra').style.display=(c&&k==='span')?'inline-flex':'none';
-  g('cmTip').textContent=k==='span'?'内容段从「起始时间」延伸到「结束时间」，以彩色横条显示在主轴上方（如龙门石窟、人物生卒）。'
-    :k==='era'?'时间段显示在主轴下方，可选细线或宽色块（如三国、晋、南北朝）。'
-    :'时间点是单一时刻的事件，以圆点或框 + 虚线 + 标签显示在主轴上方（如折扇发明）。';
-  g('cmLabel').value=c?(c.label||''):'';
+  g('cmLabel').value=c?(c.title||c.label||''):'';
+  g('cmContent').value=c?(c.content||''):'';
   g('cmAiTip').textContent='填好名称后点此，AI 会按名称自动补全起止时间 / 年份';
-  const y=c?c.from:(chronoOriginYear!=null?chronoOriginYear:quantizeValue(valueAtPos(alongAt(centerOfViewport().x,centerOfViewport().y))));
+  const y=c&&c.from!=null?c.from:(chronoOriginYear!=null?chronoOriginYear:quantizeValue(valueAtPos(alongAt(centerOfViewport().x,centerOfViewport().y))));
   g('cmFrom').value=valueToInput(y);
-  g('cmTo').value=valueToInput(c?(c.to==null?c.from:c.to):y);
-  g('cmFromLabel').textContent=k==='point'?'发生时间':'起始时间';
-  g('cmToLabel').textContent='结束时间';
-  // 点只需「发生时间」，隐藏结束时间那一格即可（不能隐藏整个 .field，否则起始时间输入框也被藏掉）
+  g('cmTo').value=valueToInput(c&&c.to!=null?c.to:y);
+  g('cmX').value=c?(c.x||160):160;g('cmY').value=c?(c.y||120):120;
+  g('cmW').value=c?(c.w||240):240;g('cmH').value=c?(c.h||120):120;
   g('cmToWrap').style.display=k==='point'?'none':'block';
   g('cmStyle').closest('.field').style.display=k==='point'?'none':'block';
-  g('cmStyle').value=c?(c.style||'bar'):'bar';
+  // 内容段不提供「宽条 / 色块」选项；旧宽条仅在下拉中映射显示为粗线，未改动线型时保存保留原值
+  const styleSel=g('cmStyle'),barOpt=CM_BAR_OPT;
+  if(barOpt){
+    if(k==='era'){if(!barOpt.parentNode)styleSel.insertBefore(barOpt,styleSel.firstChild)}
+    else if(barOpt.parentNode)barOpt.remove();
+  }
+  cmOrigBarStyle=c?chronoBarStyle(c):(k==='era'?'bar':'thick');
+  cmStyleTouched=false;
+  styleSel.value=(k!=='era'&&(cmOrigBarStyle==='bar'||cmOrigBarStyle==='thin'))?'thick':cmOrigBarStyle;
   g('cmPointStyleField').style.display=k==='point'?'block':'none';
   g('cmPointStyle').value=c?(c.pointStyle||'dot'):'dot';
   const curColor=c?(c.color||'#2ecc71'):'#2ecc71';
   g('cmColor').value=curColor;renderChronoSwatches(curColor,'cmSwatches','cmColor');
   const curTextColor=c?(c.textColor||'#f0d9a8'):'#f0d9a8';
   g('cmTextColor').value=curTextColor;renderChronoSwatches(curTextColor,'cmTextSwatches','cmTextColor');
-  g('cmRow').value=c?(c.row||0):0;
   g('cmFrom').placeholder=UNIT_PLACE[axisUnit()];g('cmTo').placeholder=UNIT_PLACE[axisUnit()];
   g('cmFromLabel').textContent=axisUnit()==='year'?(k==='point'?'发生年份':'起始年份'):(k==='point'?'发生时间':'起始时间');
   g('cmToLabel').textContent=axisUnit()==='year'?'结束年份':'结束时间';
+  syncChronoNoDateFields(c);
+  renderChronoLinkPicker(id);
   openModal('chronoModal');
 }
 function saveChrono(){
   const g=x=>document.getElementById(x);
   const c=editingChronoId?(state.chrono||[]).find(x=>x.id===editingChronoId):null;
-  const kind=c?c.kind:(chronoKind||'span');
-  const from=parseValueInput(g('cmFrom').value);
-  const to=kind==='point'?from:parseValueInput(g('cmTo').value);
-  if(isNaN(from)||isNaN(to)){toast('请填写有效的时间',true);return}
-  const label=g('cmLabel').value.trim();
-  const data={from,to,kind,label:label||'未命名',color:g('cmColor').value,textColor:g('cmTextColor').value,style:g('cmStyle').value,row:Math.max(0,Number(g('cmRow').value)||0)};
-  if(kind==='point')data.pointStyle=g('cmPointStyle').value;
-  if(c){Object.assign(c,data);toast('已保存')}
-  else{state.chrono.push({id:'c'+Date.now()+Math.random().toString(16).slice(2,6),...data});toast('已添加'+({span:'内容段',point:'时间点',era:'时间段'}[kind]))}
-  selectedChronoId=c?c.id:state.chrono[state.chrono.length-1].id;
-  save();closeModal();render();
+  const kind=c?chronoKindOf(chronoTypeOf(c)):(chronoKind||'span');
+  const noDate=kind==='span'&&!!(c&&!chronoHasTime(c));
+  const from=noDate?null:parseValueInput(g('cmFrom').value);
+  const to=noDate?null:(kind==='point'?from:parseValueInput(g('cmTo').value));
+  if(!noDate&&(isNaN(from)||isNaN(to))){toast('请填写有效的时间',true);return}
+  const spec={
+    id:editingChronoId||undefined,
+    type:kind==='era'?'timeRange':kind==='point'?'timePoint':'contentSegment',
+    time:kind==='point'?{date:from}:{start:from,end:to},
+    title:g('cmLabel').value.trim()||'未命名',
+    content:g('cmContent').value.trim(),
+    color:g('cmColor').value,
+    textColor:g('cmTextColor').value,
+    barStyle:(cmOrigBarStyle&&!cmStyleTouched&&cmOrigBarStyle!==g('cmStyle').value)?cmOrigBarStyle:g('cmStyle').value
+  };
+  if(kind==='point')spec.pointStyle=g('cmPointStyle').value;
+  if(noDate){
+    spec.x=Number(g('cmX').value)||160;spec.y=Number(g('cmY').value)||120;
+    spec.w=Math.max(120,Number(g('cmW').value)||240);spec.h=Math.max(72,Number(g('cmH').value)||120);
+  }
+  const out=upsertChrono(spec);
+  // 按勾选同步双向关联（关联勾选区已从弹窗移除时，保留画布上已有连线不变）
+  const linkBox=g('cmLinks');
+  if(linkBox){
+    const selfRef='chr:'+out.id;
+    const checked=new Set(Array.from(linkBox.querySelectorAll('input:checked')).map(x=>x.dataset.ref));
+    (state.edges||[]).slice().forEach(e=>{
+      const r=edgeRefs(e);if(!r)return;
+      const other=r.from===selfRef?r.to:(r.to===selfRef?r.from:null);
+      if(other&&!checked.has(other))unlinkRefs(selfRef,other);
+    });
+    checked.forEach(ref=>{
+      if(!state.edges.some(e=>{const r=edgeRefs(e);return r&&((r.from===selfRef&&r.to===ref)||(r.from===ref&&r.to===selfRef))}))linkRefs(selfRef,ref);
+    });
+  }
+  selectedChronoId=out.id;
+  save();closeModal();render();toast(c?'已保存':'已添加'+({span:'内容段',point:'时间点',era:'时间段'}[kind]));
 }
 function deleteChrono(id){
   if(!id)return;
   state.chrono=(state.chrono||[]).filter(x=>x.id!==id);
-  // 清理便签到该轴元素的关联连线；恢复隐藏在其内的便签
-  state.edges=(state.edges||[]).filter(g=>g.toChr!==id);
+  // 清理与图元相连的全部连线（含图元间连线）；恢复隐藏在其内的节点
+  state.edges=(state.edges||[]).filter(g=>g.toChr!==id&&g.fromChr!==id);
   (state.nodes||[]).forEach(n=>{if(n.hiddenIn===id)delete n.hiddenIn});
   if(selectedChronoId===id)selectedChronoId=null;
   save();closeModal();render();toast('已删除');
@@ -2732,6 +3274,7 @@ function selectChrono(id){
   applyChronoFocus();
 }
 document.getElementById('cmSave').addEventListener('click',saveChrono);
+document.getElementById('cmStyle').addEventListener('change',()=>{cmStyleTouched=true});
 document.getElementById('cmDelete').addEventListener('click',()=>deleteChrono(editingChronoId));
 // 内容段 → 时间点：取当前窗口「起始时间」为发生时间，保留名称/颜色/文字色，行归零贴近主轴
 document.getElementById('cmToPoint').addEventListener('click',()=>{
@@ -2740,8 +3283,8 @@ document.getElementById('cmToPoint').addEventListener('click',()=>{
   if(!c||c.kind!=='span')return;
   const from=parseValueInput(g('cmFrom').value);
   if(isNaN(from)){toast('请填写有效的起始时间',true);return}
-  c.kind='point';c.from=from;c.to=from;c.row=0;
-  c.style='bar';c.pointStyle=c.pointStyle||'dot';
+  c.kind='point';c.type='timePoint';c.from=from;c.to=from;c.time={date:from};c.row=0;
+  c.barStyle='bar';c.pointStyle=c.pointStyle||'dot';normalizeElement(c,(state.chrono||[]).length);
   save();closeModal();render();
   selectedChronoId=c.id;
   toast('已按起始时间转为时间点');
@@ -2754,7 +3297,7 @@ document.getElementById('cmToEra').addEventListener('click',()=>{
   const from=parseValueInput(g('cmFrom').value);
   const to=parseValueInput(g('cmTo').value);
   if(isNaN(from)||isNaN(to)){toast('请填写有效的起止时间',true);return}
-  c.kind='era';c.from=from;c.to=to;
+  c.kind='era';c.type='timeRange';c.from=from;c.to=to;c.time={start:from,end:to};normalizeElement(c,(state.chrono||[]).length);
   save();closeModal();render();
   selectedChronoId=c.id;
   toast('已转为时间段');
@@ -2766,62 +3309,137 @@ document.querySelectorAll('[data-chrono]').forEach(b=>b.addEventListener('click'
   chronoOriginYear=quantizeValue(valueAtPos(alongAt(centerOfViewport().x,centerOfViewport().y)));
   openChronoModal(b.dataset.chrono,null);
 }));
-// 长按时间点：上下拖动手动微调离轴位置（offset 叠加在自动错行之上，松手保存）
+// 图元拖拽：手柄改期（吸附刻度）、卡片移动/缩放、时间点横向改期 / 长按微调位置
 let chronoPressTimer=null,chronoDragging=null,chronoJustDragged=0;
-function startChronoLongPress(c,downEvt){
-  clearTimeout(chronoPressTimer);
-  const sx=downEvt.clientX,sy=downEvt.clientY,startOffset=Number(c.offset)||0,vert=axisVertical();
-  const cleanup=()=>{
-    window.removeEventListener('pointermove',onMove);
-    window.removeEventListener('pointerup',onUp);
-    window.removeEventListener('pointercancel',onUp);
-  };
+function startChronoDateDrag(c,which,downEvt){
+  const vert=axisVertical(),sx=downEvt.clientX,sy=downEvt.clientY;
+  const origFrom=c.from,origTo=c.to==null?c.from:c.to;
+  let moved=false;
+  const cleanup=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onUp)};
   const onMove=ev=>{
-    if(!chronoDragging){
-      // 长按激活前移动过大 → 取消长按，保持普通点击选中
-      if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){clearTimeout(chronoPressTimer);chronoPressTimer=null;cleanup()}
-      return;
+    const d=((vert?(ev.clientY-sy):(ev.clientX-sx))/view.scale);
+    if(!moved&&Math.abs(d)<3)return;
+    moved=true;
+    const valAt=shift=>quantizeValue(valueAtPos(shift));
+    if(which==='l'){
+      const v=valAt(posOf(origFrom)+d);
+      c.from=v;if(c.kind==='point'||c.to==null)c.to=v;
+    }else if(which==='r'){
+      const v=valAt(posOf(origTo)+d);
+      c.to=v;if(c.kind==='point')c.from=v;
+    }else{
+      const delta=valAt(posOf(origFrom)+d)-origFrom;
+      c.from=origFrom+delta;c.to=origTo+delta;
     }
-    const delta=(vert?(ev.clientX-sx):(ev.clientY-sy))/view.scale;
-    c.offset=Math.round((startOffset+delta)*10)/10;
+    if(c.to!=null&&c.from!=null&&c.to<c.from){const t=c.from;c.from=c.to;c.to=t}
     renderChrono();renderEdges();
-    const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');
-    if(el)el.classList.add('dragging');
+    const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');if(el)el.classList.add('dragging');
   };
   const onUp=()=>{
-    clearTimeout(chronoPressTimer);chronoPressTimer=null;
-    if(chronoDragging){
-      chronoDragging=null;
+    cleanup();
+    if(moved){
+      chronoJustDragged=Date.now();
+      document.querySelectorAll('#chrono .chr.dragging').forEach(x=>x.classList.remove('dragging'));
+      c.time=c.kind==='point'?{date:c.from}:{start:c.from,end:c.to};
+      normalizeElement(c,(state.chrono||[]).length);
+      save();render();toast('时间已调整（已吸附刻度）');
+    }
+  };
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onUp);
+}
+function startChronoCardDrag(c,mode,downEvt){
+  const sx=downEvt.clientX,sy=downEvt.clientY,ox=Number(c.x)||160,oy=Number(c.y)||120,ow=Number(c.w)||240,oh=Number(c.h)||120;
+  let moved=false;
+  const cleanup=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onUp)};
+  const onMove=ev=>{
+    const dx=(ev.clientX-sx)/view.scale,dy=(ev.clientY-sy)/view.scale;
+    if(!moved&&Math.hypot(dx,dy)<3)return;
+    moved=true;
+    if(mode==='move'){c.x=Math.round(ox+dx);c.y=Math.round(oy+dy)}
+    else{c.w=Math.max(120,Math.round(ow+dx));c.h=Math.max(72,Math.round(oh+dy))}
+    renderChrono();renderEdges();
+    const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');if(el)el.classList.add('dragging');
+  };
+  const onUp=()=>{cleanup();if(moved){chronoJustDragged=Date.now();save();render()}};
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onUp);
+}
+function startChronoPointDrag(c,downEvt){
+  clearTimeout(chronoPressTimer);
+  const vert=axisVertical(),sx=downEvt.clientX,sy=downEvt.clientY;
+  const startOffset=Number(c.offset)||0,origVal=c.from;
+  let mode=null,moved=false;
+  const cleanup=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onUp)};
+  const onMove=ev=>{
+    const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    const alongD=(vert?dy:dx)/view.scale,crossD=(vert?dx:dy)/view.scale;
+    if(!mode){
+      if(Math.hypot(dx,dy)>6){
+        clearTimeout(chronoPressTimer);chronoPressTimer=null;
+        if(Math.abs(alongD)>Math.abs(crossD)*1.2){mode='date';chronoDragging={id:c.id};document.body.classList.add('chrono-dragging')}
+        else{cleanup();return}
+      }else return;
+    }
+    moved=true;
+    if(mode==='date'){
+      const v=quantizeValue(valueAtPos(posOf(origVal)+alongD));
+      c.from=v;c.to=v;
+    }else if(mode==='offset'){
+      c.offset=Math.round((startOffset+crossD)*10)/10;
+    }
+    renderChrono();renderEdges();
+    const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');if(el)el.classList.add('dragging');
+  };
+  const onUp=()=>{
+    cleanup();clearTimeout(chronoPressTimer);chronoPressTimer=null;
+    if(mode){
+      chronoDragging=null;chronoJustDragged=Date.now();
       document.body.classList.remove('chrono-dragging');
       document.querySelectorAll('#chrono .chr.dragging').forEach(x=>x.classList.remove('dragging'));
-      chronoJustDragged=Date.now();
-      save();render();
-      toast('时间点位置已调整');
+      if(moved){
+        if(mode==='date')c.time={date:c.from};
+        normalizeElement(c,(state.chrono||[]).length);
+        save();render();toast(mode==='date'?'时间点日期已调整（已吸附刻度）':'时间点位置已调整');
+      }
     }
-    cleanup();
   };
   window.addEventListener('pointermove',onMove);
   window.addEventListener('pointerup',onUp);
   window.addEventListener('pointercancel',onUp);
   chronoPressTimer=setTimeout(()=>{
-    chronoPressTimer=null;chronoDragging={id:c.id};
+    chronoPressTimer=null;mode='offset';chronoDragging={id:c.id};
     document.body.classList.add('chrono-dragging');
-    const el=document.querySelector('#chrono [data-chr="'+c.id+'"]');
-    if(el)el.classList.add('dragging');
     toast('上下拖动调整时间点位置，松开保存');
   },350);
 }
-// 点击 / 双击轴对齐元素
+// 点击 / 双击 / 拖拽三类图元
 document.getElementById('chrono').addEventListener('pointerdown',e=>{
   // 一键隐藏/展开图标：必须先拦截，否则会冒泡到画布全局 pointerdown 被当成空白画布处理
   const rev=e.target.closest('[data-reveal]');
   if(rev){e.preventDefault();e.stopPropagation();toggleChronoNotes(rev.dataset.reveal);return}
+  // 无日期内容段卡片的连接点：从图元拉出连线
+  const chrAnchorEl=e.target.closest('[data-chr-anchor]');
+  if(chrAnchorEl){
+    e.preventDefault();e.stopPropagation();
+    linkFrom='chr:'+chrAnchorEl.dataset.chrAnchor;
+    drag={mode:'link',sx:e.clientX,sy:e.clientY};vp.classList.add('linking');
+    return;
+  }
+  const handle=e.target.closest('[data-chr-handle]');
+  const resize=e.target.closest('[data-card-resize]');
   const el=e.target.closest('[data-chr]');if(!el)return;
   e.preventDefault();e.stopPropagation();
   const id=el.dataset.chr;
   selectChrono(id);
-  const c=(state.chrono||[]).find(x=>x.id===id);
-  if(c&&c.kind==='point')startChronoLongPress(c,e);
+  const c=(state.chrono||[]).find(x=>x.id===id);if(!c)return;
+  if(handle){startChronoDateDrag(c,handle.dataset.chrHandle,e);return}
+  if(resize){startChronoCardDrag(c,'resize',e);return}
+  if(el.classList.contains('card')){startChronoCardDrag(c,'move',e);return}
+  if(c.kind==='point')startChronoPointDrag(c,e);
+  else startChronoDateDrag(c,'move',e);
 });
 document.getElementById('chrono').addEventListener('dblclick',e=>{
   if(Date.now()-chronoJustDragged<400)return;
@@ -2835,16 +3453,15 @@ function addEdge(from,to){
   if(state.edges.some(g=>(g.from===from&&g.to===to)||(g.from===to&&g.to===from))){toast('这两个节点已连线');return}
   state.edges.push({id:'g'+Date.now(),from,to});save();renderEdges();toast('已建立连线');
 }
-// 便签连线到轴元素：一个便签只关联一个轴元素（重复连接会替换）
+// 节点连线到轴元素：文件可关联多个轴元素，其它节点保持单关联
 function linkNoteToChrono(noteId,chrId){
   const n=state.nodes.find(x=>x.id===noteId),c=(state.chrono||[]).find(x=>x.id===chrId);
   if(!n||!c){toast('关联失败',true);return}
   // 节点（含文本框、卡片、图片、文件、AI）均可关联轴元素；年份胶囊不参与
   if(n.type==='time'){toast('年份胶囊不参与轴元素关联',true);return}
-  const old=(state.edges||[]).find(g=>g.from===noteId&&g.toChr);
-  if(old&&old.toChr===chrId){toast('已关联该轴元素');return}
-  state.edges=(state.edges||[]).filter(g=>!(g.from===noteId&&g.toChr));
-  state.edges.push({id:'g'+Date.now()+'_c',from:noteId,toChr:chrId});
+  if((state.edges||[]).some(g=>g.from===noteId&&g.toChr===chrId)){toast('已关联该轴元素');return}
+  if(n.type!=='file')state.edges=(state.edges||[]).filter(g=>!(g.from===noteId&&g.toChr));
+  state.edges.push({id:'g'+Date.now()+'_c'+Math.random().toString(16).slice(2,6),from:noteId,toChr:chrId});
   save();render();
   const name={span:'内容段',point:'时间点',era:'时间段'}[c.kind]||'轴元素';
   toast('已关联'+name+'「'+(c.label||'未命名')+'」，边框同步色彩');
@@ -2900,7 +3517,7 @@ function toggleChronoNotes(chrId){
   if(chronoToggling.has(chrId))return;
   const linked=chronoLinkedNodes(chrId);
   if(!linked.length){toast('还没有节点关联到这里',true);return}
-  const hidden=linked.filter(n=>n.hiddenIn===chrId);
+  const hidden=hiddenNotesOf(chrId);
   if(hidden.length){
     chronoToggling.add(chrId);
     revealHiddenNotes(chrId);
@@ -2951,7 +3568,14 @@ function unlinkNoteChrono(noteId){
   save();render();toast('已断开关联');
 }
 function delEdge(id){
-  state.edges=state.edges.filter(g=>g.id!==id);save();renderEdges();toast('连线已断开');
+  const removed=(state.edges||[]).find(g=>g.id===id);
+  state.edges=state.edges.filter(g=>g.id!==id);
+  if(removed&&removed.toChr){
+    const n=state.nodes.find(x=>x.id===removed.from);
+    if(n&&n.hiddenIn&&!linkedChronosOf(n.id).some(c=>c.id===n.hiddenIn))delete n.hiddenIn;
+    save();render();toast('连线已断开');return;
+  }
+  save();renderEdges();toast('连线已断开');
 }
 async function cmAiGenerate(){
   const g=x=>document.getElementById(x);
@@ -3070,7 +3694,9 @@ async function uploadFilesToNode(files,nodeId){
       const d=await r.json();
       if(!d.ok)throw new Error(d.error||'上传失败');
       n.files=n.files||[];
-      n.files.push({id:d.id,name:d.name,size:d.size,mime:d.mime,ext:d.ext,url:d.url,fw:fw,fh:fh});
+      const fe={id:d.id,name:d.name,size:d.size,mime:d.mime,ext:d.ext,url:d.url,fw:fw,fh:fh};
+      if(d.cover)fe.cover=d.cover; // PPT：后端已提取封面缩略图
+      n.files.push(fe);
       ok++;
     }catch(e){toast('上传「'+f.name+'」失败：'+e.message,true)}
   }
@@ -3209,7 +3835,7 @@ document.addEventListener('keydown',e=>{
 const noteBusy=new Set();
 document.addEventListener('mousedown',e=>{if(e.target.closest('.note-tools'))e.preventDefault()});
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('.note-tool,.na.node-hide');if(!b)return;
+  const b=e.target.closest('.note-tool,.na.node-hide,.bo.node-hide');if(!b)return;
   const box=b.closest('.contentbox,.node');if(!box)return;
   const id=box.dataset.id,n=state.nodes.find(x=>x.id===id);if(!n)return;
   const ed=box.querySelector('.ntxt'),act=b.dataset.act;
@@ -3513,12 +4139,14 @@ document.addEventListener('focusout',e=>{
   if(e.target.getAttribute&&e.target.getAttribute('contenteditable')==='true')e.target.setAttribute('contenteditable','false');
 });
 function delNode(id){
-  if(!confirm('删除这个节点？与之相连的线也会移除。'))return;
+  const n=state.nodes.find(x=>x.id===id);
+  const isFile=n&&n.type==='file';
+  if(!isFile&&!confirm('删除这个节点？与之相连的线也会移除。'))return;
   state.nodes=state.nodes.filter(n=>n.id!==id);
   state.edges=state.edges.filter(g=>g.from!==id&&g.to!==id);
   selectedIds.delete(id);updateMultiBar();
   if(selectedId===id){selectedId=null;closeInspector()}
-  save();render();toast('已删除');
+  save();render();toast(isFile?'已删除文件':'已删除');
 }
 function openInspector(id){
   const n=state.nodes.find(x=>x.id===id);if(!n)return;
@@ -3906,18 +4534,299 @@ function nodeBrief(n){
   const y=ys.length?ys.map(v=>formatValue(v)).join('、'):yrText(n);
   return (y?y+' ':'')+'['+catOf(n.cat).name+'] '+(n.title||'')+(n.summary?'（'+n.summary+'）':'');
 }
-function chatContext(){return state.nodes.filter(n=>n.type!=='time').slice().sort((a,b)=>(a.year||linkedYears(a.id)[0]||0)-(b.year||linkedYears(b.id)[0]||0)).map(nodeBrief).join('\n')}
-async function chatAsk(q){
-  if(!q.trim())return;
+function chatContext(){
+  const nodeLines=state.nodes.filter(n=>n.type!=='time').slice().sort((a,b)=>(a.year||linkedYears(a.id)[0]||0)-(b.year||linkedYears(b.id)[0]||0)).map(nodeBrief);
+  const chrLines=(state.chrono||[]).map(c=>{
+    const t=chronoTypeOf(c),tm=c.time||{};
+    const time=t==='timePoint'
+      ?(tm.date!=null?formatValue(tm.date):'无日期')
+      :(tm.start!=null?formatValue(tm.start)+(tm.end!=null?' → '+formatValue(tm.end):''):'无日期');
+    return '['+t+'] '+time+' '+(c.title||'未命名')+(c.content?'（'+String(c.content).slice(0,80)+'）':'')+(c.tags&&c.tags.length?' #'+c.tags.join(' #'):'');
+  });
+  return '三类图元：\n'+chrLines.join('\n')+'\n节点：\n'+nodeLines.join('\n');
+}
+function findCanvasRef(ref){
+  if(ref==null)return null;
+  const s=String(ref).trim();
+  let c=(state.chrono||[]).find(x=>x.id===s||x.title===s||x.label===s);
+  if(c)return{kind:'chr',id:c.id,obj:c};
+  const n=(state.nodes||[]).find(x=>x.id===s||x.title===s||x.text===s);
+  if(n)return{kind:'node',id:n.id,obj:n};
+  return null;
+}
+const CHRONO_TYPE_LABEL={timeRange:'时间段',contentSegment:'内容段',timePoint:'时间点'};
+// 执行 AI 输出的结构化画布操作（两阶段：先建/改图元，再建立/断开关联，最后删除）
+function applyCanvasOps(ops){
+  const done=[],pending=[],deletes=[],styleEcho=[];
+  const echoStyle=(obj)=>{const sw=chronoStrokeWidth(obj);styleEcho.push('「'+(obj.title||obj.id)+'」style='+JSON.stringify(sw!=null?{strokeWidth:sw}:{}))};
+  (ops||[]).forEach(op=>{
+    if(!op||typeof op!=='object')return;
+    try{
+      if(op.op==='create'){
+        const spec=Object.assign({},op);delete spec.op;
+        const links=spec.links;delete spec.links;
+        const out=upsertChrono(spec);
+        if(!out)return;
+        done.push('新建'+CHRONO_TYPE_LABEL[chronoTypeOf(out)]+'「'+out.title+'」');
+        if(chronoStrokeWidth(out)!=null)echoStyle(out);
+        if(Array.isArray(links))links.forEach(ref=>pending.push({op:'link',from:out.id,to:ref}));
+      }else if(op.op==='update'){
+        const found=findCanvasRef(op.id||op.title);
+        if(!found||found.kind!=='chr'){done.push('未找到要修改的图元「'+(op.id||op.title||'')+'」');return}
+        const spec=Object.assign({},op,{id:found.id});delete spec.op;
+        const out=upsertChrono(spec),target=out||found.obj;
+        const hasStyle=!!(spec.style||spec.strokeWidth!=null);
+        const sw=chronoStrokeWidth(target);
+        done.push('更新「'+(spec.title||found.obj.title)+'」'+(hasStyle?' style='+JSON.stringify(sw!=null?{strokeWidth:sw}:{}):''));
+        if(hasStyle)echoStyle(target);
+      }else if(op.op==='style'){
+        // 批量样式入口：按 type(s) / tag(s) / ids 一次改多个图元线条粗细
+        const sw=clampStrokeWidth(op.style&&op.style.strokeWidth!=null?op.style.strokeWidth:op.strokeWidth);
+        if(sw==null){done.push('线条粗细无效，请给 0.5–8 的数值');return}
+        const types=Array.isArray(op.types)?op.types:(op.type?[op.type]:[]);
+        const tags=Array.isArray(op.tags)?op.tags:(op.tag?[op.tag]:[]);
+        const ids=Array.isArray(op.ids)?op.ids:(op.id?[op.id]:[]);
+        if(!types.length&&!tags.length&&!ids.length){done.push('批量改粗细需指定 type / tag / ids');return}
+        let n=0;
+        (state.chrono||[]).forEach(c=>{
+          if(ids.length&&!ids.some(x=>x===c.id||x===c.title||x===c.label))return;
+          if(types.length&&!types.includes(chronoTypeOf(c)))return;
+          if(tags.length&&!(c.tags||[]).some(t=>tags.includes(t)))return;
+          c.style=Object.assign({},(c.style&&typeof c.style==='object'?c.style:{}),{strokeWidth:sw});
+          n++;echoStyle(c);
+        });
+        done.push('批量设置 '+n+' 个图元线条粗细为 '+sw+'px');
+      }else if(op.op==='link'||op.op==='unlink')pending.push(op);
+      else if(op.op==='delete')deletes.push(op);
+    }catch(e){done.push('操作失败：'+e.message)}
+  });
+  pending.forEach(op=>{
+    const a=findCanvasRef(op.from),b=findCanvasRef(op.to);
+    if(!a||!b){done.push('关联对象不存在：'+(op.from||'')+' / '+(op.to||''));return}
+    const ref=x=>x.kind==='chr'?'chr:'+x.id:'node:'+x.id;
+    const ok=op.op==='link'?linkRefs(ref(a),ref(b)):unlinkRefs(ref(a),ref(b));
+    done.push((ok?(op.op==='link'?'已关联':'已断开'):'无变化')+'「'+(a.obj.title||a.obj.text||a.id)+'」与「'+(b.obj.title||b.obj.text||b.id)+'」');
+  });
+  deletes.forEach(op=>{
+    const found=findCanvasRef(op.id||op.title);
+    if(!found){done.push('未找到要删除的对象「'+(op.id||op.title||'')+'」');return}
+    const label=found.obj.title||found.obj.text||found.id;
+    if(found.kind==='chr')state.chrono=(state.chrono||[]).filter(x=>x.id!==found.id);
+    else state.nodes=(state.nodes||[]).filter(x=>x.id!==found.id);
+    state.edges=(state.edges||[]).filter(g=>g.toChr!==found.id&&g.fromChr!==found.id&&g.from!==found.id&&g.to!==found.id);
+    (state.nodes||[]).forEach(n=>{if(n.hiddenIn===found.id)delete n.hiddenIn});
+    done.push('删除「'+label+'」');
+  });
+  if(styleEcho.length){
+    done.push('生效样式：'+styleEcho.slice(0,12).join('；')+(styleEcho.length>12?' 等 '+styleEcho.length+' 个图元':''));
+  }
+  if(done.length){normalizeCanvasData(state);save();render()}
+  return done;
+}
+// 无 AI 接口时的本地中文指令解析（保证「画/建/关联」类操作零配置可用）
+function localCanvasOps(q){
+  const s=String(q||'').trim();
+  const ops=[];
+  const type=/(时间段|时间范围|时期段)/.test(s)?'timeRange':/(时间点|刻度点|事件点)/.test(s)?'timePoint':/(内容段|画布卡片|区间卡)/.test(s)?'contentSegment':null;
+  const isOp=/(画|加|建|创建|新增|添加|生成|弄|来|改|设|调|删除|关联|连线|连接)/.test(s);
+  if(!isOp)return ops;
+  // 线条粗细权限：单图元 / 按类型 / 按标签批量
+  if(/(粗细|线宽|strokeWidth|线条)/i.test(s)&&/(改|设|调|变成|加粗|变细)/.test(s)){
+    const sm=s.match(/(\d+(?:\.\d+)?)\s*(?:px|像素)?/);
+    const sw=sm?clampStrokeWidth(sm[1]):null;
+    if(sw!=null){
+      const typeM=s.match(/(时间段|时间范围|内容段|画布卡片|区间卡|时间点|刻度点)/);
+      const tagM=s.match(/(?:标签|tag)\s*[:：=为是]?\s*([^\s，,。；;]+)/i);
+      const targetM=s.match(/(?:把|将)\s*([^，,。；;]+?)\s*(?:的)?(?:线条|线宽|粗细)/);
+      if(typeM&&/(所有|全部|每个|批量|统一)/.test(s)){
+        const t=/时间段|时间范围/.test(typeM[1])?'timeRange':/时间点|刻度点/.test(typeM[1])?'timePoint':'contentSegment';
+        ops.push({op:'style',strokeWidth:sw,type:t});
+      }else if(tagM){
+        ops.push({op:'style',strokeWidth:sw,tag:tagM[1].trim()});
+      }else if(targetM){
+        ops.push({op:'update',id:targetM[1].trim(),style:{strokeWidth:sw}});
+      }else if(/(所有|全部|统一)/.test(s)){
+        ['timeRange','contentSegment','timePoint'].forEach(t=>ops.push({op:'style',strokeWidth:sw,type:t}));
+      }
+      if(ops.length)return ops;
+    }
+  }
+  if(/(关联|连线|连接)/.test(s)&&!type){
+    const m=s.match(/(?:把|将)?\s*([^，,。；;]+?)\s*(?:关联|连线|连接)\s*(?:到|至|和|与)?\s*([^，,。；;]+)/);
+    if(m)ops.push({op:'link',from:m[1].trim(),to:m[2].trim().replace(/[。！!？?]+$/,'')});
+    return ops;
+  }
+  if(/(改名为|重命名为|删除|移除)/.test(s)){
+    const del=s.match(/(?:删除|移除)\s*([^，,。；;]+)/);
+    if(del)ops.push({op:'delete',id:del[1].trim().replace(/[。！!？?]+$/,'')});
+    const ren=s.match(/(?:把|将)?\s*([^，,。；;]+?)\s*(?:改名为|重命名为)\s*([^，,。；;]+)/);
+    if(ren)ops.push({op:'update',id:ren[1].trim(),title:ren[2].trim().replace(/[。！!？?]+$/,'')});
+    return ops;
+  }
+  if(!type)return ops;
+  const range=s.match(/(-?\d{1,5})\s*(?:-|~|～|到|至|—)\s*(-?\d{1,5})/);
+  const years=[];const yearRe=/公元前\s*(\d+)|(-?\d{1,5})\s*年?/g;let mm;
+  while((mm=yearRe.exec(s))!==null)years.push(mm[1]?-Number(mm[1]):Number(mm[2]));
+  let title=s
+    .replace(/^(?:请|帮我|给我|帮忙)?\s*(?:新建|创建|新增|添加|绘制|画|加|建|生成|弄|来|设|做)\s*(?:一[条段张个点]?\s*)?/, '')
+    .replace(/(?:一[条段张个点]?\s*)?(?:时间段|时间范围|内容段|画布卡片|区间卡|时间点|刻度点|事件点)/g,'')
+    .replace(/公元前\s*\d+\s*年?|-?\d{1,5}\s*(?:-|~|～|到|至|—)\s*-?\d{1,5}\s*年?|-?\d{1,5}\s*年?/g,'')
+    .replace(/(?:的|与|和|并|关联|连线|连接|到|至|主题|内容|标题|标签|简述|说明).*$/,'')
+    .replace(/[，,。；;：:「」『』"'（）()！!？?\s]+/g,'').trim();
+  if(!title)title='未命名'+CHRONO_TYPE_LABEL[type];
+  const themeM=s.match(/(?:主题|时期)\s*[:：=为是]\s*([^，,。；;]+)/);
+  const contentM=s.match(/(?:内容|简述|说明)\s*[:：=为是]\s*([^，,。；;]+)/);
+  const tagsM=s.match(/标签\s*[:：=为是]\s*([^，,。；;]+)/);
+  const op={op:'create',type,title,
+    content:contentM?contentM[1].trim():'',
+    theme:themeM?themeM[1].trim():'',
+    tags:tagsM?tagsM[1].split(/[,，、]/).map(x=>x.trim()).filter(Boolean):[]};
+  if(type==='timePoint')op.time={date:years.length?years[0]:(chronoOriginYear!=null?chronoOriginYear:0)};
+  else if(type==='timeRange'){
+    const start=range?Number(range[1]):(years.length?years[0]:0);
+    const end=range?Number(range[2]):(years.length>1?years[1]:start+10);
+    op.time={start,end};
+  }else{
+    if(range)op.time={start:Number(range[1]),end:Number(range[2])};
+    else if(years.length>=2)op.time={start:years[0],end:years[1]};
+    else op.time={start:null,end:null};
+  }
+  const linkM=s.match(/(?:关联|连线|连接)\s*(?:到|至|和|与)?\s*([^，,。；;]+)/);
+  if(linkM)op.links=[linkM[1].trim().replace(/[。！!？?]+$/,'')];
+  ops.push(op);
+  return ops;
+}
+function localCanvasReply(ops){
+  if(ops.length)return '已按你的描述操作画布（未配置 AI 接口，使用本地指令解析）。';
+  const list=(state.chrono||[]).slice(0,12).map(c=>CHRONO_TYPE_LABEL[chronoTypeOf(c)]+'「'+(c.title||'未命名')+'」').join('、');
+  return '当前未配置 AI 接口，画布上已有图元：'+(list||'暂无')+'。可以试试「画一个 2026 年时间点」「建一段 2020-2025 内容段」「把内容段线条粗细改成 2」。';
+}
+const ASK_TOOL_SYS='你是「IDO3 · 时间画布」的操作助手，既能回答画布问题，也能直接创建/修改/删除三类图元并建立关联。\n'
+  +'图元统一结构：type(timeRange|contentSegment|timePoint) + time(start/end 或 date) + title + content + tags + links + style({strokeWidth})。\n'
+  +'- timeRange（时间段）：time={start,end}，在主轴下方显示为横条；\n'
+  +'- contentSegment（内容段）：有日期 time={start,end} 显示轴上横条；无日期 time={start:null,end:null} 显示为可拖动缩放的画布卡片，可带 theme/icon；\n'
+  +'- timePoint（时间点）：time={date}，显示为轴上刻度点，悬停出卡片。\n'
+  +'links 数组可引用画布上已有图元或节点的 id 或 title（如 "示例名称"、"node:c179..."）。年份用整数，公元前用负数。\n'
+  +'当前画布全部对象（含 id）：\n'+'__CANVAS_BRIEF__'+'\n'
+  +'只输出一个 JSON 对象，不要代码块、不要解释。格式：\n'
+  +'{"reply":"简洁中文说明","ops":[{"op":"create","type":"timePoint","title":"示例时间点","time":{"date":2026},"content":"","tags":[],"links":[]},{"op":"update","id":"","title":"","content":"","style":{"strokeWidth":2}},{"op":"style","strokeWidth":2,"type":"timeRange"},{"op":"delete","id":""},{"op":"link","from":"","to":""},{"op":"unlink","from":"","to":""}]}\n'
+  +'若用户只是提问无需操作，ops 为 []，reply 为回答（400字内）。\n'
+  +'【样式权限：线条粗细】\n'
+  +'- 图元支持 style 对象，如 style:{"strokeWidth":2}；数值范围 0.5–8（超出自动夹紧），未设置时沿用现有默认粗细。\n'
+  +'- 单个修改：{"op":"update","id":"c179...","style":{"strokeWidth":2}}；传 {"strokeWidth":null} 可恢复默认。\n'
+  +'- 生效位置按类型区分：timeRange 主轴下方横条边框；contentSegment 轴上横条边框 / 无日期卡片边框；timePoint 刻度点、虚线与关联 links 的线宽。\n'
+  +'- 批量入口：{"op":"style","strokeWidth":2,"type":"timeRange"} 或 {"op":"style","style":{"strokeWidth":1.5},"tag":"艺术"}；也支持 types:[...]、tags:[...]、ids:[...] 组合筛选，至少指定一项。\n'
+  +'- 执行后画布会回显每个图元生效的 style，请在 reply 中确认实际生效值。\n'
+  +'【图片输入约定】用户可能随消息附带 1~3 张截图，每张按顺序标注「图1 / 图2 / 图3」及文件名；请仔细辨认图中文字、数字、刻度与布局。\n'
+  +'- 具体限制：一次最多 3 张，单张 ≤ 5MB，支持 png / jpg / webp；超 2048px 或 1.5MB 会自动缩小压缩；非图片或超限自动降级为纯文字说明。\n'
+  +'- 若需「看图改画布」，优先依据用户给出的时间范围，或图元 id / 坐标；信息不足时在 reply 中说明还需要哪些定位信息，不要只凭标题猜测去改画布。\n'
+  +'- 是否需要 OCR：需要，请自行读取图中文字；是否需要识别画布元素位置：需要时结合图中刻度、标签与上方画布 id 概览定位，无法确认就询问。\n'
+  +'- 输出仍只返回原 JSON 对象，ops 格式不变；在 reply 中简述你从图上读到了什么。\n'
+  +'- 图片仅作参考，不要写入图元 content，除非用户明确要求把图片内容写进图元。\n'
+  +'- 图片过大、格式不支持或接口不支持识图时，按纯文字说明降级，不要编造图片内容。';
+/* ===== 问画布：多模态截图输入（粘贴 / 选择，本地压缩后以 data URL 随消息发送） ===== */
+const CHAT_IMG={max:3,maxBytes:5*1024*1024,maxSide:2048,maxData:1.5*1024*1024,types:['image/png','image/jpeg','image/jpg','image/webp']};
+let chatImages=[];
+function prepareChatImage(file){
+  return new Promise((resolve,reject)=>{
+    const t=(file.type||'').toLowerCase();
+    if(!CHAT_IMG.types.includes(t)&&!/\.(png|jpe?g|webp)$/i.test(file.name||'')){reject(new Error('仅支持 png / jpg / webp 图片'));return}
+    if(file.size>CHAT_IMG.maxBytes){reject(new Error('单张图片不能超过 5MB'));return}
+    const rd=new FileReader();
+    rd.onerror=()=>reject(new Error('图片读取失败'));
+    rd.onload=()=>{
+      const src=rd.result,im=new Image();
+      im.onerror=()=>reject(new Error('图片解析失败，可能不是有效图片'));
+      im.onload=()=>{
+        let w=im.naturalWidth,h=im.naturalHeight;
+        const scale=Math.min(1,CHAT_IMG.maxSide/Math.max(w,h));
+        const finish=dataUrl=>resolve({name:file.name||'截图',dataUrl,w,h});
+        if(scale>=1&&src.length<=CHAT_IMG.maxData){finish(src);return}
+        let q=.85;
+        const compress=()=>{
+          const cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
+          cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+          const out=cv.toDataURL('image/jpeg',q);
+          if(out.length>CHAT_IMG.maxData&&q>.5){q-=.15;compress();return}
+          w=cv.width;h=cv.height;finish(out);
+        };
+        compress();
+      };
+      im.src=src;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+async function addChatImages(files){
+  const list=[...(files||[])];let added=0;
+  for(const f of list){
+    if(chatImages.length>=CHAT_IMG.max){toast('每次最多附 '+CHAT_IMG.max+' 张图片',true);break}
+    try{chatImages.push(await prepareChatImage(f));added++}
+    catch(err){toast(err.message+'，已降级为纯文字说明',true)}
+  }
+  renderChatAtts();
+  if(added)toast('已附 '+added+' 张截图');
+}
+function renderChatAtts(){
+  const box=document.getElementById('chatAtts');if(!box)return;
+  box.classList.toggle('show',chatImages.length>0);
+  box.innerHTML=chatImages.map((im,i)=>'<div class="chat-att"><img src="'+esc(im.dataUrl)+'" alt=""><span class="idx">图'+(i+1)+'</span><span class="nm">'+esc(im.name)+'</span><button class="rm" data-rm="'+i+'" title="移除">×</button></div>').join('');
+}
+function clearChatImages(){chatImages=[];renderChatAtts()}
+function parseAskReply(raw){
+  let parsed=null;
+  try{parsed=JSON.parse(String(raw).replace(/```json|```/gi,'').trim())}catch(e){
+    const m=String(raw).match(/\{[\s\S]*\}/);
+    if(m)try{parsed=JSON.parse(m[0])}catch(e2){}
+  }
+  return parsed&&Array.isArray(parsed.ops)?parsed:null;
+}
+async function chatAsk(q,imgs){
+  const atts=(imgs||chatImages||[]).slice();
+  const text=String(q||'').trim();
+  if(!text&&!atts.length)return;
   const chat=document.getElementById('chat');
   if(chat.querySelector('.chat-hint'))chat.querySelector('.chat-hint').remove();
-  chat.insertAdjacentHTML('beforeend','<div class="msg user">'+esc(q)+'</div>');
-  document.getElementById('chatText').value='';chat.scrollTop=chat.scrollHeight;
-  const loading=document.createElement('div');loading.className='msg ai';loading.textContent='AI 正在思考…';chat.appendChild(loading);chat.scrollTop=chat.scrollHeight;
+  const imgHtml=atts.length?'<div class="msg-imgs">'+atts.map((im,i)=>'<div class="mi"><img src="'+esc(im.dataUrl)+'" alt="图'+(i+1)+'"><span>图'+(i+1)+'</span></div>').join('')+'</div>':'';
+  chat.insertAdjacentHTML('beforeend','<div class="msg user">'+esc(text||'（附截图）')+imgHtml+'</div>');
+  document.getElementById('chatText').value='';autoGrowChatText();clearChatImages();chat.scrollTop=chat.scrollHeight;
+  const loading=document.createElement('div');loading.className='msg ai';loading.textContent='AI 正在理解并操作画布…';chat.appendChild(loading);chat.scrollTop=chat.scrollHeight;
+  let reply='',ops=[];
+  const sys=ASK_TOOL_SYS.replace('__CANVAS_BRIEF__',canvasBrief())+'\\n\\n画布文字概览：\\n'+chatContext();
+  const imgNote=atts.map((im,i)=>'[图'+(i+1)+'：'+im.name+']').join(' ');
+  const userText=(text||'请查看附带截图')+(imgNote?'\n\n附带图片（仅作参考，序号对应下方图片）：'+imgNote:'');
+  const userMsg=atts.length?{role:'user',content:[{type:'text',text:userText},...atts.map(im=>({type:'image_url',image_url:{url:im.dataUrl}}))]}:{role:'user',content:text};
   try{
-    const text=await callAI([{role:'system',content:'你是"智能时间轴画布"助手。下面是画布上的全部节点，请优先基于它们回答，可做合理串联、比较与延伸，但不要虚构不存在的事实。中文回答，条理清晰，400字内。\n\n节点：\n'+chatContext()},{role:'user',content:q}]);
-    loading.innerHTML='<b>画布助手</b>'+esc(text);
-  }catch(err){loading.innerHTML='<b>出错了</b>'+esc(err.message)}
+    if(state.settings&&state.settings.url&&state.settings.key){
+      let raw='',fallback=false;
+      try{
+        raw=await callAI([{role:'system',content:sys},userMsg]);
+      }catch(err){
+        if(!atts.length)throw err;
+        fallback=true;
+        raw=await callAI([{role:'system',content:sys},{role:'user',content:userText+'\n\n[当前接口不支持识图，请仅依据文字回答并说明无法读取图片内容，不要编造图中信息。]'}]);
+      }
+      const parsed=parseAskReply(raw);
+      if(parsed){
+        reply=(parsed.reply||'')+(fallback?'（当前接口不支持识图，已降级为纯文字说明）':'');ops=parsed.ops;
+      }else{
+        reply=(fallback?'当前接口不支持识图，已降级为纯文字说明：':'')+String(raw||'').trim();
+      }
+    }else{
+      ops=localCanvasOps(text);
+      reply=atts.length?('已收到 '+atts.length+' 张截图（'+imgNote+'），但当前未配置支持识图的 AI 接口，无法读取图中文字；请配置视觉多模态接口，或直接用文字描述需求。')
+        :(/附图片|图片规则|张数|大小限制/.test(text)
+          ?'图片规则：最多 3 张，单张 ≤ 5MB，支持 png/jpg/webp，超 2048px 或 1.5MB 自动缩小压缩；看图改画布最好同时给出截图对应的时间范围或图元 id / 坐标，否则需先确认定位；需要 OCR 并识别画布元素位置；输出仍只返回 {"reply","ops"} JSON，reply 说明读到了什么，ops 不变；图片仅作参考，不写入图元 content，除非明确要求。'
+          :localCanvasReply(ops));
+    }
+  }catch(err){
+    ops=localCanvasOps(text);
+    reply=ops.length?('AI 接口暂不可用（'+err.message+'），已使用本地指令解析完成操作。'):(atts.length?('已收到 '+atts.length+' 张截图，但 AI 接口暂不可用（'+err.message+'），已降级为纯文字说明。'):'出错了：'+err.message);
+  }
+  const done=ops.length?applyCanvasOps(ops):[];
+  loading.innerHTML='<b>画布助手</b>'+esc(reply||'已完成')
+    +(done.length?'<div class="chat-ops">'+done.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
   chat.scrollTop=chat.scrollHeight;
 }
 
@@ -4237,6 +5146,7 @@ function switchCanvas(id){
   save();
   closeModal();applyTheme();render();fitView();
   clearUndo();_lastSnap=snapContent();updateUndoBtns();
+  backfillPptxCovers();
   toast('已切换到：'+(lib.items.find(x=>x.id===id)||{}).name);
 }
 // 导出当前画布为单文件（含主题色彩与全部内容，剔除 AI 密钥等私人设置）
@@ -4318,6 +5228,7 @@ document.getElementById('canvasList').addEventListener('click',e=>{
       selectedId=null;selectedSA=null;linkFrom=null;drag=null;
       closeModal();render();fitView();
       clearUndo();_lastSnap=snapContent();updateUndoBtns();
+      backfillPptxCovers();
     }else renderCanvasList();
     toast('画布已删除');
   }
@@ -4342,9 +5253,18 @@ searchEl.addEventListener('keydown',e=>{
   e.preventDefault();
   const q=searchEl.value.trim().toLowerCase();
   if(!q)return;
-  const hits=state.nodes.filter(n=>((n.title||n.text||'')+'').toLowerCase().includes(q));
-  if(!hits.length){toast('画布中没有这个节点',true);searchHitKey='';searchHitIdx=0;return}
+  let hits=state.nodes.filter(n=>((n.title||n.text||'')+'').toLowerCase().includes(q));
+  const chrHits=(state.chrono||[]).filter(c=>chronoSearchMatch(c));
+  if(!hits.length&&!chrHits.length){toast('画布中没有这个节点或图元',true);searchHitKey='';searchHitIdx=0;return}
   if(q!==searchHitKey){searchHitKey=q;searchHitIdx=0}
+  if(!hits.length){
+    const c=chrHits[searchHitIdx%chrHits.length];searchHitIdx++;
+    selectedIds.clear();selectedId=null;updateMultiBar();
+    selectChrono(c.id);render();
+    const p=chronoHasTime(c)?chronoAnchor(c):{x:(Number(c.x)||160)+(Number(c.w)||240)/2,y:(Number(c.y)||120)+(Number(c.h)||120)/2};
+    if(p){const rr=vp.getBoundingClientRect();view.x=rr.width/2-p.x*view.scale;view.y=rr.height/2-p.y*view.scale;applyView();save()}
+    return;
+  }
   const hit=hits[searchHitIdx%hits.length];searchHitIdx++;
   selectedIds.clear();selectedId=hit.id;updateMultiBar();
   if(hit.hiddenIn)delete hit.hiddenIn; // 隐藏到轴元素内的节点，搜索命中时自动展开显示
@@ -4398,10 +5318,79 @@ document.getElementById('setName').addEventListener('input',e=>{
 document.getElementById('mask').addEventListener('click',e=>{if(e.target.id==='mask')closeModal()});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
 document.getElementById('askBtn').addEventListener('click',openDrawer);
+/* 抽屉尺寸可调：仿 WorkBuddy——上拉分隔条直接放大输入卡片，下拉缩小，双击复位；左边缘左右拖调宽度 */
+const DRAWER_KEY='ido3_drawer_size';
+const COMPOSER_MIN=86;
+function composerMax(){return Math.max(COMPOSER_MIN,window.innerHeight-190)}
+function loadDrawerSize(){try{return JSON.parse(localStorage.getItem(DRAWER_KEY)||'{}')}catch(e){return {}}}
+function saveDrawerSize(d){try{localStorage.setItem(DRAWER_KEY,JSON.stringify(d))}catch(e){}}
+function autoGrowChatText(){
+  const ta=document.getElementById('chatText'),comp=document.getElementById('chatComposer');
+  if(!ta||!comp||comp.classList.contains('fixed'))return;
+  ta.style.height='auto';
+  ta.style.height=Math.max(34,Math.min(ta.scrollHeight,Math.round(window.innerHeight*.44)))+'px';
+}
+function setComposerHeight(h){
+  const comp=document.getElementById('chatComposer');if(!comp)return;
+  if(h==null){comp.classList.remove('fixed');comp.style.removeProperty('--composerH');autoGrowChatText()}
+  else{comp.style.setProperty('--composerH',Math.round(Math.max(COMPOSER_MIN,Math.min(composerMax(),Number(h))))+'px');comp.classList.add('fixed')}
+}
+function applyDrawerSize(d){
+  const dr=document.getElementById('drawer');if(!dr)return;
+  dr.style.width=d.width?Math.max(320,Math.min(760,Number(d.width)))+'px':'';
+  setComposerHeight(d.composerH!=null?Number(d.composerH):null);
+}
+applyDrawerSize(loadDrawerSize());
+(function(){
+  const dr=document.getElementById('drawer'),bar=document.getElementById('drawerResize'),edge=document.getElementById('drawerEdge'),comp=document.getElementById('chatComposer');
+  const restore=()=>{dr.classList.remove('no-anim');bar.classList.remove('dragging');edge.classList.remove('dragging')};
+  bar.addEventListener('pointerdown',e=>{
+    e.preventDefault();dr.classList.add('no-anim');bar.classList.add('dragging');
+    const sy=e.clientY,sh=comp.getBoundingClientRect().height;
+    const onMove=ev=>{
+      const h=Math.max(COMPOSER_MIN,Math.min(composerMax(),sh+(sy-ev.clientY)));
+      comp.style.setProperty('--composerH',Math.round(h)+'px');comp.classList.add('fixed');
+    };
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+      const d=loadDrawerSize();d.composerH=comp.getBoundingClientRect().height;delete d.chatH;saveDrawerSize(d);restore();
+    };
+    window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+  });
+  bar.addEventListener('dblclick',()=>{setComposerHeight(null);const d=loadDrawerSize();delete d.composerH;delete d.chatH;saveDrawerSize(d);toast('输入框高度已复位')});
+  edge.addEventListener('pointerdown',e=>{
+    e.preventDefault();dr.classList.add('no-anim');edge.classList.add('dragging');
+    const sx=e.clientX,sw=dr.getBoundingClientRect().width;
+    const onMove=ev=>{
+      const w=Math.max(320,Math.min(760,window.innerWidth-40,sw+(sx-ev.clientX)));
+      dr.style.width=w+'px';
+    };
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+      const d=loadDrawerSize();d.width=dr.getBoundingClientRect().width;saveDrawerSize(d);restore();
+    };
+    window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+  });
+})();
+/* 问画布：选择 / 粘贴 / 移除截图 */
+document.getElementById('chatImgBtn').addEventListener('click',()=>document.getElementById('chatImgInput').click());
+document.getElementById('chatImgInput').addEventListener('change',function(){addChatImages(this.files);this.value=''});
+document.getElementById('chatAtts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  chatImages.splice(Number(b.dataset.rm),1);renderChatAtts();
+});
+document.addEventListener('paste',e=>{
+  if(!document.getElementById('drawer').classList.contains('open'))return;
+  const items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  const files=[];
+  for(const it of items){if(it.kind==='file'&&it.type){const f=it.getAsFile();if(f)files.push(f)}}
+  if(files.length){e.preventDefault();addChatImages(files)}
+});
 document.getElementById('drawerClose').addEventListener('click',closeDrawer);
 document.getElementById('chatSend').addEventListener('click',()=>chatAsk(document.getElementById('chatText').value));
+document.getElementById('chatText').addEventListener('input',autoGrowChatText);
 document.getElementById('chatText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatAsk(e.target.value)}});
-document.getElementById('quickQ').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chatAsk(b.textContent)});
+window.addEventListener('resize',()=>{const d=loadDrawerSize();applyDrawerSize(d)});
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('#ctxmenu'))closeCtx();
 },{capture:true});
