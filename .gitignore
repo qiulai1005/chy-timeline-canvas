@@ -2,6 +2,7 @@
 data/
 *.json.bak*
 data.json
+api_keys.json
 
 # Python 缓存
 __pycache__/
